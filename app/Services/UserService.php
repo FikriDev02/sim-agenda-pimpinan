@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Repositories\UserRepository;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+
+class UserService
+{
+    public function __construct(
+        protected UserRepository $userRepository
+    ) {}
+
+    /**
+     * Membuat pengguna baru beserta role-nya.
+     */
+    public function createUser(array $data): User
+    {
+        return DB::transaction(function () use ($data) {
+            $user = $this->userRepository->create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+            ]);
+
+            $user->assignRole($data['role']);
+
+            return $user;
+        });
+    }
+
+    /**
+     * Memperbarui data pengguna beserta role-nya.
+     */
+    public function updateUser(User $user, array $data): void
+    {
+        // Melindungi Superadmin terakhir.
+        if (
+            $this->userRepository->isSuperadmin($user) &&
+            $data['role'] !== 'superadmin' &&
+            $this->userRepository->countSuperadmins() <= 1
+        ) {
+            throw ValidationException::withMessages([
+                'role' => 'Role Superadmin terakhir tidak dapat diubah.',
+            ]);
+        }
+
+        DB::transaction(function () use ($user, $data) {
+            $userData = [
+                'name' => $data['name'],
+                'email' => $data['email'],
+            ];
+
+            // Password hanya diperbarui jika diisi.
+            if (!empty($data['password'])) {
+                $userData['password'] = Hash::make($data['password']);
+            }
+
+            $this->userRepository->update($user, $userData);
+
+            // Mengganti role pengguna.
+            $user->syncRoles([$data['role']]);
+        });
+    }
+
+    /**
+     * Menghapus pengguna.
+     */
+    public function deleteUser(User $user, User $currentUser): void
+    {
+        // Mencegah penghapusan akun sendiri.
+        if ($currentUser->is($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'Anda tidak dapat menghapus akun sendiri.',
+            ]);
+        }
+
+        // Melindungi Superadmin terakhir.
+        if (
+            $this->userRepository->isSuperadmin($user) &&
+            $this->userRepository->countSuperadmins() <= 1
+        ) {
+            throw ValidationException::withMessages([
+                'user' => 'Superadmin terakhir tidak dapat dihapus.',
+            ]);
+        }
+
+        $this->userRepository->delete($user);
+    }
+}

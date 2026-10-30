@@ -40,7 +40,7 @@
                     required
                     autofocus
                     placeholder="Masukkan nama lengkap"
-                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('name') border-red-400 @enderror"
+                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('name') @enderror"
                 >
                 @error('name')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
@@ -58,7 +58,7 @@
                     value="{{ old('email') }}"
                     required
                     placeholder="contoh@email.com"
-                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('email') border-red-400 @enderror"
+                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('email') @enderror"
                 >
                 @error('email')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
@@ -73,7 +73,7 @@
                     id="role"
                     name="role"
                     required
-                    class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('role') border-red-400 @enderror"
+                    class="w-full rounded-lg border bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('role') border-red-400 @enderror"
                 >
                     <option value="">Pilih role pengguna</option>
                     @foreach ($roles as $role)
@@ -105,7 +105,7 @@
                     required
                     autocomplete="new-password"
                     placeholder="Masukkan password"
-                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('password') border-red-400 @enderror"
+                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('password') @enderror"
                 >
                 @error('password')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
