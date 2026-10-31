@@ -147,4 +147,16 @@ class UserController extends Controller
         ->route('users.index')
         ->with('success', 'Pengguna berhasil dihapus.');
 }
+
+    /** Mengaktifkan atau menonaktifkan akun pengguna. */
+    public function toggleStatus(User $user): RedirectResponse
+    {
+        $this->userService->toggleStatus($user, Auth::user());
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', $user->is_active
+                ? 'Pengguna berhasil diaktifkan.'
+                : 'Pengguna berhasil dinonaktifkan.');
+    }
 }

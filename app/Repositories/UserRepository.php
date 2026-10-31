@@ -88,6 +88,11 @@ class UserRepository
         return User::role('superadmin')->count();
     }
 
+    public function countActiveSuperadmins(): int
+    {
+        return User::role('superadmin')->where('is_active', true)->count();
+    }
+
     /**
      * Mengecek apakah pengguna merupakan Superadmin.
      */

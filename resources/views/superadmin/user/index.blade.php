@@ -139,7 +139,7 @@
                         <th class="px-5 py-3 font-semibold">Pengguna</th>
                         <th class="px-5 py-3 font-semibold">Role</th>
                         <th class="px-5 py-3 font-semibold">Tanggal Terdaftar</th>
-                        <th class="px-5 py-3 text-right font-semibold">Aksi</th>
+                        <th class="px-5 py-3 text-left font-semibold">Aksi</th>
                     </tr>
                 </thead>
 
@@ -147,6 +147,8 @@
                     @forelse ($users as $user)
                         @php
                             $roleName = $user->roles->first()?->name ?? 'Belum ada role';
+                            $statusAction = $user->is_active ? 'menonaktifkan' : 'mengaktifkan';
+                            $statusConfirmMessage = "Apakah Anda yakin ingin {$statusAction} akun {$user->name}?";
 
                             $roleClasses = match ($roleName) {
                                 'superadmin' => 'bg-rose-50 text-rose-700 ring-rose-200',
@@ -182,6 +184,9 @@
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset {{ $roleClasses }}">
                                     {{ str_replace('_', ' ', $roleName) }}
                                 </span>
+                                <span class="ml-1 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $user->is_active ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-slate-100 text-slate-600 ring-slate-200' }}">
+                                    {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </span>
                             </td>
 
                             <td class="whitespace-nowrap px-5 py-4 text-slate-500">
@@ -189,7 +194,7 @@
                             </td>
 
                             <td class="whitespace-nowrap px-5 py-4">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-start gap-2">
 
                                     <a href="{{ route('users.edit', $user) }}"
                                         class="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-primary/30 hover:bg-primary-muted hover:text-primary"
@@ -198,6 +203,30 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 16l-.8 4Z"/>
                                         </svg>
                                     </a>
+
+                                    @if ($user->id !== auth()->id())
+                                        <form action="{{ route('users.toggle-status', $user) }}"
+                                            method="POST"
+                                            onsubmit="return confirm(this.dataset.confirmMessage)"
+                                            data-confirm-message="{{ $statusConfirmMessage }}">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button type="submit"
+                                                class="rounded-lg border p-2 transition {{ $user->is_active ? 'border-amber-200 text-amber-600 hover:bg-amber-50' : 'border-green-200 text-green-600 hover:bg-green-50' }}"
+                                                title="{{ $user->is_active ? 'Nonaktifkan pengguna' : 'Aktifkan pengguna' }}">
+                                                @if ($user->is_active)
+                                                    <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18.4 5.6a9 9 0 1 0 0 12.8M12 3v9"/>
+                                                    </svg>
+                                                @else
+                                                    <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.6 5.6a9 9 0 1 1 0 12.8M12 3v9"/>
+                                                    </svg>
+                                                @endif
+                                            </button>
+                                        </form>
+                                    @endif
 
                                     @if ($user->id !== auth()->id())
                                         <form action="{{ route('users.destroy', $user) }}"

@@ -90,4 +90,26 @@ class UserService
 
         $this->userRepository->delete($user);
     }
+
+    /** Mengaktifkan atau menonaktifkan akun pengguna. */
+    public function toggleStatus(User $user, User $currentUser): void
+    {
+        if ($currentUser->is($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'Anda tidak dapat menonaktifkan akun sendiri.',
+            ]);
+        }
+
+        if (
+            $user->is_active &&
+            $this->userRepository->isSuperadmin($user) &&
+            $this->userRepository->countActiveSuperadmins() <= 1
+        ) {
+            throw ValidationException::withMessages([
+                'user' => 'Superadmin aktif terakhir tidak dapat dinonaktifkan.',
+            ]);
+        }
+
+        $user->update(['is_active' => !$user->is_active]);
+    }
 }

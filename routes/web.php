@@ -4,7 +4,6 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\AgendaRequestController;
 use App\Http\Controllers\MasterPimpinanController;
 use App\Http\Controllers\MeetingTypeController;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:superadmin')->group(function () {
         Route::resource('users', UserController::class)
             ->except(['show']);
+        Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])
+            ->name('users.toggle-status');
     });
 
     /*
