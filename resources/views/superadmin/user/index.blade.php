@@ -138,6 +138,7 @@
                     <tr>
                         <th class="px-5 py-3 font-semibold">Pengguna</th>
                         <th class="px-5 py-3 font-semibold">Role</th>
+                        <th class="px-5 py-3 font-semibold">Status</th>
                         <th class="px-5 py-3 font-semibold">Tanggal Terdaftar</th>
                         <th class="px-5 py-3 text-left font-semibold">Aksi</th>
                     </tr>
@@ -184,7 +185,10 @@
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset {{ $roleClasses }}">
                                     {{ str_replace('_', ' ', $roleName) }}
                                 </span>
-                                <span class="ml-1 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $user->is_active ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-slate-100 text-slate-600 ring-slate-200' }}">
+                            </td>
+
+                            <td class="whitespace-nowrap px-5 py-4">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $user->is_active ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-slate-100 text-slate-600 ring-slate-200' }}">
                                     {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
@@ -250,7 +254,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="px-5 py-12 text-center">
+                            <td colspan="5" class="px-5 py-12 text-center">
                                 <div class="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100">
                                     <svg class="size-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <circle cx="11" cy="11" r="8" stroke-width="1.8"/>
