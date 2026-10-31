@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AgendaRequest;
+use App\Services\AgendaService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AgendaRequestController extends Controller
+{
+    public function __construct(protected AgendaService $agendaService) {}
+
+    public function index(Request $request): View
+    {
+        return view($this->indexView($request), [
+            'requests' => $this->agendaService->requests($request->only(['search', 'status']), $request->user()),
+            'isInbox' => $request->routeIs('agenda-requests.inbox'),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('pemohon.agenda-request.form', $this->formData());
+    }
+
+    public function show(Request $request, AgendaRequest $agendaRequest): View
+    {
+        return view($request->routeIs('agenda-requests.inbox.show')
+            ? 'staff.agenda-request.show'
+            : 'pemohon.agenda-request.show', [
+                'agendaRequest' => $this->agendaService->requestDetail($agendaRequest, $request->user()),
+            ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $this->agendaService->createRequest($request->user(), $this->validated($request));
+
+        return redirect()->route('agenda-requests.index')->with('success', 'Permohonan agenda berhasil diajukan.');
+    }
+
+    public function edit(AgendaRequest $agendaRequest): View
+    {
+        $agendaRequest = $this->agendaService->requestDetail($agendaRequest, auth()->user());
+
+        return view('pemohon.agenda-request.form', $this->formData($agendaRequest));
+    }
+
+    public function update(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $this->agendaService->updateRequest($agendaRequest, $request->user(), $this->validated($request));
+
+        return redirect()->route('agenda-requests.index')->with('success', 'Permohonan agenda berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $this->agendaService->deleteRequest($agendaRequest, $request->user());
+
+        return redirect()->route('agenda-requests.index')->with('success', 'Permohonan agenda berhasil dihapus.');
+    }
+
+    public function forward(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $this->agendaService->forward($agendaRequest, $request->user());
+
+        return back()->with('success', 'Permohonan diteruskan kepada pimpinan.');
+    }
+
+    public function rejectStaff(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $data = $request->validate(['rejection_reason' => ['required', 'string', 'max:2000']]);
+        $this->agendaService->reject($agendaRequest, $request->user(), $data['rejection_reason'], 'menunggu_verifikasi_staff');
+
+        return back()->with('success', 'Permohonan ditolak.');
+    }
+
+    public function approve(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $this->agendaService->approve($agendaRequest, $request->user());
+
+        return redirect()->route('agendas.index')->with('success', 'Permohonan disetujui dan agenda dibuat.');
+    }
+
+    public function rejectLeader(Request $request, AgendaRequest $agendaRequest): RedirectResponse
+    {
+        $data = $request->validate(['rejection_reason' => ['required', 'string', 'max:2000']]);
+        $this->agendaService->reject($agendaRequest, $request->user(), $data['rejection_reason'], 'menunggu_persetujuan_pimpinan');
+
+        return back()->with('success', 'Permohonan ditolak.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'meeting_type_id' => ['required', 'exists:meeting_types,id'],
+            'leader_id' => ['required', Rule::exists('master_pimpinans', 'user_id')],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'purpose' => ['required', 'string', 'max:5000'],
+            'location' => ['required', 'string', 'max:255'],
+            'agenda_date' => ['required', 'date', 'after_or_equal:today'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+        ]);
+    }
+
+    private function formData(?AgendaRequest $agendaRequest = null): array
+    {
+        return [
+            'agendaRequest' => $agendaRequest,
+            'leaders' => $this->agendaService->leaders(),
+            'meetingTypes' => $this->agendaService->meetingTypes(),
+        ];
+    }
+
+    private function indexView(Request $request): string
+    {
+        if ($request->user()->hasRole('pemohon')) {
+            return 'pemohon.agenda-request.index';
+        }
+
+        return $request->routeIs('agenda-requests.inbox')
+            ? 'staff.agenda-request.index'
+            : 'pimpinan.agenda-request.index';
+    }
+}

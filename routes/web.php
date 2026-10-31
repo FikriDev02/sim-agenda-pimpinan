@@ -1,11 +1,13 @@
 
 <?php
 
+use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AgendaRequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\MasterPimpinanController;
 use App\Http\Controllers\MeetingTypeController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -68,6 +70,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:staff_pimpinan|superadmin')->group(function () {
 
+        Route::get('/agenda-masuk', [AgendaRequestController::class, 'index'])->name('agenda-requests.inbox');
+        Route::get('/agenda-masuk/{agendaRequest}', [AgendaRequestController::class, 'show'])->name('agenda-requests.inbox.show');
+        Route::post('/agenda-masuk/{agendaRequest}/teruskan', [AgendaRequestController::class, 'forward'])->name('agenda-requests.forward');
+        Route::post('/agenda-masuk/{agendaRequest}/tolak', [AgendaRequestController::class, 'rejectStaff'])->name('agenda-requests.reject-staff');
+
         // Agenda Masuk
         // Route::prefix('agenda-masuk')
         //     ->name('agenda-requests.')
@@ -89,7 +96,7 @@ Route::middleware('auth')->group(function () {
 
         // Master Pimpinan
         Route::resource('master-pimpinan', MasterPimpinanController::class)
-        ->except(['show']);
+            ->except(['show']);
 
         // Master Jenis Pertemuan
         Route::prefix('jenis-pertemuan')
@@ -105,6 +112,23 @@ Route::middleware('auth')->group(function () {
                 Route::patch('/{meetingType}/status', 'toggleStatus')
                     ->name('toggle-status');
             });
+    });
+
+    Route::middleware('role:pemohon')->group(function () {
+        Route::resource('agenda-requests', AgendaRequestController::class);
+    });
+
+    Route::middleware('role:pimpinan')->group(function () {
+        Route::get('/persetujuan-agenda', [AgendaRequestController::class, 'index'])->name('agenda-requests.approvals');
+        Route::post('/persetujuan-agenda/{agendaRequest}/setujui', [AgendaRequestController::class, 'approve'])->name('agenda-requests.approve');
+        Route::post('/persetujuan-agenda/{agendaRequest}/tolak', [AgendaRequestController::class, 'rejectLeader'])->name('agenda-requests.reject-leader');
+    });
+
+    Route::middleware('role:staff_pimpinan|pimpinan|superadmin')->group(function () {
+        Route::get('/agendas', [AgendaController::class, 'index'])->name('agendas.index');
+        Route::get('/agendas/{agenda}', [AgendaController::class, 'show'])->name('agendas.show');
+        Route::put('/agendas/{agenda}', [AgendaController::class, 'update'])->name('agendas.update')->middleware('role:staff_pimpinan|superadmin');
+        Route::patch('/agendas/{agenda}/status', [AgendaController::class, 'status'])->name('agendas.status')->middleware('role:staff_pimpinan|superadmin');
     });
 });
 

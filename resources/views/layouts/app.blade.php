@@ -50,13 +50,27 @@
                 'items' => [
                     [
                         'label' => 'Agenda Masuk',
-                        'route' => 'agenda-requests.index',
-                        'active' => ['agenda-requests.*'],
+                        'route' => 'agenda-requests.inbox',
+                        'active' => ['agenda-requests.inbox'],
                         'icon' => 'inbox',
                         'roles' => [
                             'staff_pimpinan',
                             'superadmin',
                         ],
+                    ],
+                    [
+                        'label' => 'Permohonan Saya',
+                        'route' => 'agenda-requests.index',
+                        'active' => ['agenda-requests.index', 'agenda-requests.create', 'agenda-requests.edit'],
+                        'icon' => 'inbox',
+                        'roles' => ['pemohon'],
+                    ],
+                    [
+                        'label' => 'Persetujuan Agenda',
+                        'route' => 'agenda-requests.approvals',
+                        'active' => ['agenda-requests.approvals'],
+                        'icon' => 'inbox',
+                        'roles' => ['pimpinan'],
                     ],
                     [
                         'label' => 'Agenda Pimpinan',

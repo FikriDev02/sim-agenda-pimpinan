@@ -2,20 +2,24 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $user = auth()->user();
 
         if ($user->hasRole('superadmin')) {
             return $this->superadmin();
+        }
+
+        if ($user->hasRole('pemohon')) {
+            return redirect()->route('agenda-requests.index');
         }
 
         return view('dashboard.pending');

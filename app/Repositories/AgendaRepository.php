@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Agenda;
+use App\Models\AgendaRequest;
+use App\Models\AgendaStatusHistory;
+use App\Models\MeetingType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+class AgendaRepository
+{
+    public function requests(array $filters = [], ?int $applicantId = null, ?int $leaderId = null)
+    {
+        return AgendaRequest::with(['applicant', 'leader', 'meetingType'])
+            ->when($applicantId, fn (Builder $q) => $q->where('user_id', $applicantId))
+            ->when($leaderId, fn (Builder $q) => $q->where('leader_id', $leaderId))
+            ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
+            ->when($filters['search'] ?? null, function (Builder $q, $search) {
+                $q->where(fn (Builder $q) => $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('applicant', fn (Builder $u) => $u->where('name', 'like', "%{$search}%")));
+            })
+            ->latest()->paginate(10)->withQueryString();
+    }
+
+    public function agendas(array $filters = [], ?int $leaderId = null)
+    {
+        return Agenda::with(['leader', 'request.applicant', 'request.meetingType'])
+            ->when($leaderId, fn (Builder $q) => $q->where('leader_id', $leaderId))
+            ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('execution_status', $status))
+            ->when($filters['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('agenda_date', '>=', $date))
+            ->when($filters['to'] ?? null, fn (Builder $q, $date) => $q->whereDate('agenda_date', '<=', $date))
+            ->when($filters['search'] ?? null, fn (Builder $q, $search) => $q->where('title', 'like', "%{$search}%"))
+            ->orderByDesc('agenda_date')->orderBy('start_time')->paginate(10)->withQueryString();
+    }
+
+    public function activeLeaders()
+    {
+        return DB::table('master_pimpinans')->join('users', 'users.id', '=', 'master_pimpinans.user_id')
+            ->where('users.is_active', true)->orderBy('users.name')
+            ->get(['users.id', 'users.name', 'master_pimpinans.position']);
+    }
+
+    public function activeMeetingTypes()
+    {
+        return MeetingType::where('is_active', true)->orderBy('name')->get();
+    }
+
+    public function requestConflict(int $leaderId, string $date, string $start, string $end, ?int $exceptRequest = null): bool
+    {
+        return Agenda::where('execution_status', 'terjadwal')->whereDate('agenda_date', $date)
+            ->where('leader_id', $leaderId)->where('start_time', '<', $end)->where('end_time', '>', $start)
+            ->when($exceptRequest, fn (Builder $q) => $q->where('agenda_request_id', '!=', $exceptRequest))->exists();
+    }
+
+    public function locationConflict(string $location, string $date, string $start, string $end, ?int $exceptAgenda = null): bool
+    {
+        return Agenda::where('execution_status', 'terjadwal')->whereDate('agenda_date', $date)
+            ->whereRaw('LOWER(location) = ?', [mb_strtolower($location)])
+            ->where('start_time', '<', $end)->where('end_time', '>', $start)
+            ->when($exceptAgenda, fn (Builder $q) => $q->whereKeyNot($exceptAgenda))->exists();
+    }
+
+    public function lockRequest(int $id): AgendaRequest
+    {
+        return AgendaRequest::with('agenda')->lockForUpdate()->findOrFail($id);
+    }
+
+    public function requestDetail(int $id): AgendaRequest
+    {
+        return AgendaRequest::with([
+            'applicant',
+            'leader',
+            'meetingType',
+            'agenda',
+            'statusHistories.actor',
+        ])->findOrFail($id);
+    }
+
+    public function createRequest(array $data): AgendaRequest
+    {
+        return AgendaRequest::create($data);
+    }
+
+    public function updateRequest(AgendaRequest $request, array $data): bool
+    {
+        return $request->update($data);
+    }
+
+    public function deleteRequest(AgendaRequest $request): bool
+    {
+        return $request->delete();
+    }
+
+    public function createAgenda(array $data): Agenda
+    {
+        return Agenda::create($data);
+    }
+
+    public function updateAgenda(Agenda $agenda, array $data): bool
+    {
+        return $agenda->update($data);
+    }
+
+    public function syncAgendaRequest(Agenda $agenda, array $data): bool
+    {
+        return $agenda->request()->update($data);
+    }
+
+    public function createStatusHistory(array $data): AgendaStatusHistory
+    {
+        return AgendaStatusHistory::create($data);
+    }
+}
