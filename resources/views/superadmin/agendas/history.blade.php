@@ -1,4 +1,3 @@
-```blade
 @extends('layouts.app')
 
 @section('title', 'Riwayat & Arsip Agenda')
@@ -126,4 +125,3 @@
     </div>
 </div>
 @endsection
-```
