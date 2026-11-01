@@ -12,13 +12,16 @@
     <link rel="icon" type="image/png" href="{{ asset('images/logo-umk.png') }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
 <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
 
     @php
         $user = auth()->user();
-        $role = $user?->getRoleNames()->first() ?? 'Pengguna';
+        $role = $user?->getRoleNames()->first();
+        $roleLabel = str_replace('_', ' ', $role ?? 'pengguna');
+        $userInitial = strtoupper(substr($user?->name ?? 'U', 0, 1));
 
         /*
         |--------------------------------------------------------------------------
@@ -28,13 +31,13 @@
 
         $navigation = [
             [
-                'title' => 'Menu Utama',
+                'title' => '',
                 'items' => [
                     [
                         'label' => 'Dashboard',
                         'route' => 'dashboard',
                         'active' => ['dashboard'],
-                        'icon' => 'grid',
+                        'icon' => 'layout-dashboard',
                         'roles' => [
                             'superadmin',
                             'staff_pimpinan',
@@ -76,10 +79,19 @@
                         'label' => 'Jadwal Pimpinan',
                         'route' => 'agendas.index',
                         'active' => ['agendas.index', 'agendas.show'],
-                        'icon' => 'calendar',
+                        'icon' => 'calendar-days',
                         'roles' => [
                             'staff_pimpinan',
                             'pimpinan',
+                            'superadmin',
+                        ],
+                    ],
+                    [
+                        'label' => 'Riwayat Agenda',
+                        'route' => 'agendas.history',
+                        'active' => ['agendas.history'],
+                        'icon' => 'history',
+                        'roles' => [
                             'superadmin',
                         ],
                     ],
@@ -110,36 +122,10 @@
                         ],
                     ],
                     [
-                        'label' => 'Manajemen Pengguna',
+                        'label' => 'Master Pengguna',
                         'route' => 'users.index',
                         'active' => ['users.*'],
                         'icon' => 'user-cog',
-                        'roles' => [
-                            'superadmin',
-                        ],
-                    ],
-                ],
-            ],
-
-            [
-                'title' => 'Sistem',
-                'items' => [
-                    [
-                        'label' => 'Laporan',
-                        'route' => 'reports.index',
-                        'active' => ['reports.*'],
-                        'icon' => 'chart',
-                        'roles' => [
-                            'staff_pimpinan',
-                            'pimpinan',
-                            'superadmin',
-                        ],
-                    ],
-                    [
-                        'label' => 'Riwayat Agenda',
-                        'route' => 'agendas.history',
-                        'active' => ['agendas.history'],
-                        'icon' => 'history',
                         'roles' => [
                             'superadmin',
                         ],
@@ -154,23 +140,14 @@
         |--------------------------------------------------------------------------
         */
 
-        $iconPaths = [
-            'grid' => 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
+        $visibleNavigation = collect($navigation)
+            ->map(function (array $group) use ($role) {
+                $group['items'] = collect($group['items'])
+                    ->filter(fn (array $item) => in_array($role, $item['roles']) && Route::has($item['route']));
 
-            'inbox' => 'M4 4h16v12h-4l-2 3h-4l-2-3H4z M4 12h5l2 3h2l2-3h5',
-
-            'users' => 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
-
-            'user-cog' => 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M19 8v3 M17.5 9.5h3 M19 15v2 M17.5 16.5h3',
-
-            'tags' => 'M20 13l-7 7-10-10V3h7l10 10z M7 7h.01',
-
-            'calendar' => 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
-
-            'chart' => 'M3 3v18h18 M18 17V9 M13 17V5 M8 17v-3',
-
-            'history' => 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2',
-        ];
+                return $group;
+            })
+            ->filter(fn (array $group) => $group['items']->isNotEmpty());
     @endphp
 
     <div class="min-h-screen">
@@ -199,7 +176,7 @@
 
                     <div class="min-w-0">
                         <p class="truncate text-sm font-bold text-slate-900">
-                            Agenda Pimpinan
+                            SIM Agenda Pimpinan
                         </p>
 
                         <p class="truncate text-xs text-slate-500">
@@ -216,122 +193,48 @@
                     class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
                     aria-label="Tutup menu"
                 >
-                    <svg
-                        class="size-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"
-                        />
-                    </svg>
+                    <i data-lucide="x" class="size-5"></i>
                 </button>
 
             </div>
 
             {{-- Navigation --}}
             <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-6">
+                @foreach ($visibleNavigation as $group)
+                    <div>
+                        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            {{ $group['title'] }}
+                        </p>
 
-                @foreach ($navigation as $group)
+                        <div class="space-y-1">
+                            @foreach ($group['items'] as $item)
+                                @php
+                                    $isActive = collect($item['active'])
+                                        ->contains(fn (string $pattern) => request()->routeIs($pattern));
+                                @endphp
 
-                    @php
-                        $visibleItems = collect($group['items'])
-                            ->filter(function ($item) use ($role) {
-                                return in_array($role, $item['roles'])
-                                    && Route::has($item['route']);
-                            });
-                    @endphp
+                                <a
+                                    href="{{ route($item['route']) }}"
+                                    @if ($isActive) aria-current="page" @endif
+                                    @class([
+                                        'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                                        'bg-primary-muted text-primary' => $isActive,
+                                        'text-slate-600 hover:bg-slate-100 hover:text-slate-900' => ! $isActive,
+                                    ])
+                                >
+                                    <i data-lucide="{{ $item['icon'] }}" class="size-5 shrink-0"></i>
 
-                    @if ($visibleItems->isNotEmpty())
+                                    <span>{{ $item['label'] }}</span>
 
-                        <div>
-
-                            <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                                {{ $group['title'] }}
-                            </p>
-
-                            <div class="space-y-1">
-
-                                @foreach ($visibleItems as $item)
-
-                                    @php
-                                        $isActive = collect($item['active'])
-                                            ->contains(
-                                                fn ($pattern) => request()->routeIs($pattern)
-                                            );
-                                    @endphp
-
-                                    <a
-                                        href="{{ route($item['route']) }}"
-                                        @if ($isActive)
-                                            aria-current="page"
-                                        @endif
-                                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors
-                                        {{ $isActive
-                                            ? 'bg-primary-muted text-primary'
-                                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
-                                    >
-
-                                        <svg
-                                            class="size-5 shrink-0"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                        >
-                                            <path d="{{ $iconPaths[$item['icon']] }}"/>
-                                        </svg>
-
-                                        <span>
-                                            {{ $item['label'] }}
-                                        </span>
-
-                                        @if ($isActive)
-                                            <span class="ml-auto size-1.5 rounded-full bg-primary"></span>
-                                        @endif
-
-                                    </a>
-
-                                @endforeach
-
-                            </div>
-
+                                    @if ($isActive)
+                                        <span class="ml-auto size-1.5 rounded-full bg-primary"></span>
+                                    @endif
+                                </a>
+                            @endforeach
                         </div>
-
-                    @endif
-
+                    </div>
                 @endforeach
-
             </nav>
-
-            {{-- Sidebar Footer --}}
-            <div class="border-t border-slate-200 p-4">
-
-                <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
-
-                    <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-semibold text-primary">
-                        {{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}
-                    </div>
-
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-slate-800">
-                            {{ $user?->name }}
-                        </p>
-
-                        <p class="truncate text-xs capitalize text-slate-500">
-                            {{ str_replace('_', ' ', $role) }}
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
 
         </aside>
 
@@ -350,45 +253,29 @@
                         class="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
                         aria-label="Buka menu"
                     >
-                        <svg
-                            class="size-5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M4 6h16M4 12h16M4 18h16"
-                            />
-                        </svg>
+                        <i data-lucide="menu" class="size-5"></i>
                     </button>
-
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-slate-800">
-                            @yield('page-title', 'Dashboard')
-                        </p>
-                    </div>
 
                 </div>
 
                 <div class="flex shrink-0 items-center gap-3">
 
-                    <div class="hidden text-right sm:block">
+                    <div class="flex min-w-0 items-center gap-3">
 
-                        <p class="text-sm font-semibold text-slate-800">
-                            {{ $user?->name }}
-                        </p>
+                        <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-semibold text-primary">
+                            {{ $userInitial }}
+                        </div>
 
-                        <p class="text-xs capitalize text-slate-500">
-                            {{ str_replace('_', ' ', $role) }}
-                        </p>
+                        <div class="hidden min-w-0 text-left sm:block">
+                            <p class="max-w-48 truncate text-sm font-semibold text-slate-800">
+                                {{ $user?->name }}
+                            </p>
 
-                    </div>
+                            <p class="text-xs capitalize text-slate-500">
+                                {{ $roleLabel }}
+                            </p>
+                        </div>
 
-                    <div class="flex size-9 items-center justify-center rounded-full bg-primary-muted text-sm font-semibold text-primary sm:hidden">
-                        {{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}
                     </div>
 
                     <div class="mx-1 hidden h-8 border-l border-slate-200 sm:block"></div>
@@ -401,19 +288,7 @@
                             type="submit"
                             class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                         >
-                            <svg
-                                class="size-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-width="1.8"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9"
-                                />
-                            </svg>
+                            <i data-lucide="log-out" class="size-4"></i>
 
                             <span class="hidden sm:inline">
                                 Keluar
@@ -437,6 +312,7 @@
 
     {{-- Sidebar Script --}}
     <script>
+        lucide.createIcons();
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
