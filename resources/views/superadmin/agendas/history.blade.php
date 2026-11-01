@@ -5,11 +5,20 @@
 
 @section('content')
 <div class="space-y-6">
-    <div>
-        <h2 class="text-xl font-bold text-slate-900">Riwayat & Arsip Agenda</h2>
-        <p class="mt-1 text-sm text-slate-500">
-            Daftar agenda pimpinan yang telah selesai dilaksanakan atau dibatalkan.
-        </p>
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">Riwayat & Arsip Agenda</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Daftar agenda pimpinan yang telah selesai dilaksanakan atau dibatalkan.
+            </p>
+        </div>
+
+        <a href="{{ route('agendas.history.print') }}" target="_blank" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover">
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2m-12-3h12v7H6v-7Z"/>
+            </svg>
+            Cetak Laporan
+        </a>
     </div>
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

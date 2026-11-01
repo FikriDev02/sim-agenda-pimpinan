@@ -28,9 +28,9 @@ class AgendaRequestController extends Controller
 
     public function show(Request $request, AgendaRequest $agendaRequest): View
     {
-        return view($request->routeIs('agenda-requests.inbox.show')
-            ? 'staff.agenda-request.show'
-            : 'pemohon.agenda-request.show', [
+        return view($request->user()->hasRole('pemohon')
+            ? 'pemohon.agenda-request.show'
+            : 'staff.agenda-request.show', [
                 'agendaRequest' => $this->agendaService->requestDetail($agendaRequest, $request->user()),
             ]);
     }

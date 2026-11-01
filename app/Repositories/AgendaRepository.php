@@ -44,6 +44,14 @@ class AgendaRepository
             ->withQueryString();
     }
 
+    public function agendaReport()
+    {
+        return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
+            ->orderByDesc('agenda_date')
+            ->orderBy('start_time')
+            ->get();
+    }
+
     public function activeLeaders()
     {
         return DB::table('master_pimpinans')->join('users', 'users.id', '=', 'master_pimpinans.user_id')

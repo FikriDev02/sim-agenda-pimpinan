@@ -3,6 +3,7 @@
 @php
     $isApplicant = auth()->user()->hasRole('pemohon');
     $isApproval = request()->routeIs('agenda-requests.approvals');
+    $isInbox = request()->routeIs('agenda-requests.inbox');
     $pageTitle = $isApplicant ? 'Status Permintaan Pertemuan' : ($isInbox ? 'Agenda Masuk' : 'Persetujuan Agenda');
     $statusMeta = [
         'menunggu_verifikasi_staff' => ['Menunggu Verifikasi Staf', 'bg-amber-50 text-amber-700 ring-amber-200'],
@@ -61,7 +62,7 @@
             <table class="w-full text-left text-sm">
                 <thead class="border-y border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
-                        @if ($isInbox)
+                        @if ($isInbox || $isApproval)
                             <th class="px-5 py-3 font-semibold">Pemohon</th>
                             <th class="px-5 py-3 font-semibold">Pimpinan Tujuan</th>
                             <th class="px-5 py-3 font-semibold">Agenda</th>
@@ -79,7 +80,7 @@
                     @forelse ($requests as $item)
                         @php([$statusLabel, $statusClass] = $statusMeta[$item->status])
                         <tr class="transition hover:bg-slate-50/70">
-                            @if ($isInbox)
+                            @if ($isInbox || $isApproval)
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->applicant->name }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">{{ $item->leader->name }}</td>
                                 <td class="px-5 py-4"><p class="font-semibold text-slate-800">{{ $item->title }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $item->meetingType->name }}</p></td>
@@ -102,15 +103,14 @@
                                     @if ($isInbox)
                                         <a href="{{ route('agenda-requests.inbox.show', $item) }}" class="text-sm font-semibold text-primary hover:underline">Detail</a>
                                     @endif
-                                    @if ($isApproval && $item->status === 'menunggu_persetujuan_pimpinan')
-                                        <form method="POST" action="{{ route('agenda-requests.approve', $item) }}">@csrf<button class="text-sm font-semibold text-green-700 hover:underline">Setujui</button></form>
-                                        <form method="POST" action="{{ route('agenda-requests.reject-leader', $item) }}" class="flex items-center gap-2">@csrf<input required name="rejection_reason" placeholder="Alasan penolakan" class="w-36 rounded-lg border border-slate-200 px-2 py-1.5 text-xs"><button class="text-sm font-semibold text-red-600 hover:underline">Tolak</button></form>
+                                    @if ($isApproval)
+                                        <a href="{{ route('agenda-requests.approvals.show', $item) }}" class="text-sm font-semibold text-primary hover:underline">Detail</a>
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ $isApplicant || $isInbox ? 5 : 6 }}" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada permohonan agenda.</td></tr>
+                        <tr><td colspan="{{ $isApplicant || $isInbox || $isApproval ? 5 : 6 }}" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada permohonan agenda.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -2,6 +2,7 @@
 
 @php
     $isInbox = request()->routeIs('agenda-requests.inbox.show');
+    $isApproval = request()->routeIs('agenda-requests.approvals.show');
     $statusMeta = [
         'menunggu_verifikasi_staff' => ['Menunggu Verifikasi Staf', 'bg-amber-50 text-amber-700 ring-amber-200'],
         'menunggu_persetujuan_pimpinan' => ['Menunggu Persetujuan Pimpinan', 'bg-sky-50 text-sky-700 ring-sky-200'],
@@ -12,18 +13,18 @@
     [$statusLabel, $statusClass] = $statusMeta[$agendaRequest->status];
 @endphp
 
-@section('title', $isInbox ? 'Detail Agenda Masuk' : 'Detail Status Permohonan')
-@section('page-title', $isInbox ? 'Detail Agenda Masuk' : 'Detail Status Permohonan')
+@section('title', $isInbox ? 'Detail Agenda Masuk' : 'Detail Persetujuan Agenda')
+@section('page-title', $isInbox ? 'Detail Agenda Masuk' : 'Detail Persetujuan Agenda')
 
 @section('content')
 <div class="mx-auto max-w-4xl space-y-6">
     <div>
-        <a href="{{ $isInbox ? route('agenda-requests.inbox') : route('agenda-requests.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-primary">
+        <a href="{{ $isInbox ? route('agenda-requests.inbox') : route('agenda-requests.approvals') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-primary">
             <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 18-6-6 6-6"/></svg>
-            {{ $isInbox ? 'Kembali ke Agenda Masuk' : 'Kembali ke Status Permintaan' }}
+            {{ $isInbox ? 'Kembali ke Agenda Masuk' : 'Kembali ke Persetujuan Agenda' }}
         </a>
         <h2 class="mt-4 text-xl font-bold text-slate-900">Detail Permohonan #{{ $agendaRequest->id }}</h2>
-        <p class="mt-1 text-sm text-slate-500">{{ $isInbox ? 'Periksa detail permohonan sebelum meneruskan atau menolaknya.' : 'Rincian agenda dan kronologi proses permohonan Anda.' }}</p>
+        <p class="mt-1 text-sm text-slate-500">{{ $isInbox ? 'Periksa detail permohonan sebelum meneruskan atau menolaknya.' : 'Periksa detail permohonan sebelum memberikan keputusan.' }}</p>
     </div>
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -58,6 +59,31 @@
                     @csrf
                     <label for="rejection_reason" class="block text-sm font-medium text-slate-700">Alasan Penolakan <span class="text-red-500">*</span></label>
                     <textarea id="rejection_reason" name="rejection_reason" rows="3" required placeholder="Jelaskan alasan permohonan tidak dapat diteruskan" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10"></textarea>
+                    <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                        Tolak Permohonan
+                    </button>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    @if ($isApproval && $agendaRequest->status === 'menunggu_persetujuan_pimpinan')
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h3 class="text-sm font-semibold text-slate-900">Keputusan Pimpinan</h3>
+                <p class="mt-1 text-xs text-slate-500">Setujui permohonan untuk membuat jadwal agenda, atau tolak dengan alasan yang jelas.</p>
+            </div>
+            <div class="flex flex-col gap-4 p-5 sm:p-6">
+                <form method="POST" action="{{ route('agenda-requests.approve', $agendaRequest) }}">
+                    @csrf
+                    <button type="submit" class="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800">
+                        Setujui Permohonan
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('agenda-requests.reject-leader', $agendaRequest) }}" class="space-y-3 border-t border-slate-100 pt-4">
+                    @csrf
+                    <label for="rejection_reason" class="block text-sm font-medium text-slate-700">Alasan Penolakan <span class="text-red-500">*</span></label>
+                    <textarea id="rejection_reason" name="rejection_reason" rows="3" required placeholder="Jelaskan alasan permohonan tidak dapat disetujui" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10"></textarea>
                     <button type="submit" class="rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">
                         Tolak Permohonan
                     </button>

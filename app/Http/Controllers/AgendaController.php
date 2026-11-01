@@ -34,6 +34,13 @@ class AgendaController extends Controller
         ]);
     }
 
+    public function printHistory(): View
+    {
+        return view('superadmin.agendas.print-history', [
+            'riwayatList' => $this->agendaService->agendaReport(),
+        ]);
+    }
+
     public function update(Request $request, Agenda $agenda): RedirectResponse
     {
         $data = $request->validate([

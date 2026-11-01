@@ -62,6 +62,8 @@ Route::middleware('auth')->group(function () {
             ->name('users.toggle-status');
         Route::get('/riwayat-agenda', [AgendaController::class, 'history'])
             ->name('agendas.history');
+        Route::get('/riwayat-agenda/cetak', [AgendaController::class, 'printHistory'])
+            ->name('agendas.history.print');
     });
 
     /*
@@ -122,6 +124,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:pimpinan')->group(function () {
         Route::get('/persetujuan-agenda', [AgendaRequestController::class, 'index'])->name('agenda-requests.approvals');
+        Route::get('/persetujuan-agenda/{agendaRequest}', [AgendaRequestController::class, 'show'])->name('agenda-requests.approvals.show');
         Route::post('/persetujuan-agenda/{agendaRequest}/setujui', [AgendaRequestController::class, 'approve'])->name('agenda-requests.approve');
         Route::post('/persetujuan-agenda/{agendaRequest}/tolak', [AgendaRequestController::class, 'rejectLeader'])->name('agenda-requests.reject-leader');
     });

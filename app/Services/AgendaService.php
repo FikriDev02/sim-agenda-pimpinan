@@ -32,6 +32,11 @@ class AgendaService
         return $this->repository->agendaHistory();
     }
 
+    public function agendaReport()
+    {
+        return $this->repository->agendaReport();
+    }
+
     public function leaders()
     {
         return $this->repository->activeLeaders();
@@ -47,6 +52,10 @@ class AgendaService
         $detail = $this->repository->requestDetail($request->id);
 
         if ($user->hasRole('pemohon') && $detail->user_id !== $user->id) {
+            abort(403);
+        }
+
+        if ($user->hasRole('pimpinan') && $detail->leader_id !== $user->id) {
             abort(403);
         }
 
