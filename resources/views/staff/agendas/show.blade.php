@@ -13,7 +13,7 @@
             <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 18-6-6 6-6"/>
             </svg>
-            Kembali ke Agenda Pimpinan
+            Kembali ke Jadwal Pimpinan
         </a>
 
         <h2 class="mt-4 text-xl font-bold text-slate-900">Detail Agenda</h2>

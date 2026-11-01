@@ -35,6 +35,15 @@ class AgendaRepository
             ->orderByDesc('agenda_date')->orderBy('start_time')->paginate(10)->withQueryString();
     }
 
+    public function agendaHistory()
+    {
+        return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
+            ->orderByDesc('agenda_date')
+            ->orderBy('start_time')
+            ->paginate(10)
+            ->withQueryString();
+    }
+
     public function activeLeaders()
     {
         return DB::table('master_pimpinans')->join('users', 'users.id', '=', 'master_pimpinans.user_id')

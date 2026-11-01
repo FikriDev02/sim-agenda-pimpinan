@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Agenda Pimpinan')
-@section('page-title', 'Agenda Pimpinan')
+@section('title', 'Jadwal Pimpinan')
+@section('page-title', 'Jadwal Pimpinan')
 
 @section('content')
 <div class="space-y-6">
 
     {{-- Header --}}
     <div>
-        <h2 class="text-xl font-bold text-slate-900">Agenda Pimpinan</h2>
+        <h2 class="text-xl font-bold text-slate-900">Jadwal Pimpinan</h2>
         <p class="mt-1 text-sm text-slate-500">
             Lihat agenda yang telah disetujui dan status pelaksanaannya.
         </p>
@@ -77,7 +77,7 @@
 
         {{-- Table Header --}}
         <div class="px-4 py-4 sm:px-5">
-            <h3 class="text-sm font-semibold text-slate-900">Daftar Agenda</h3>
+            <h3 class="text-sm font-semibold text-slate-900">Daftar Jadwal</h3>
             <p class="mt-1 text-xs text-slate-500">
                 Menampilkan {{ $agendas->firstItem() ?? 0 }}–{{ $agendas->lastItem() ?? 0 }}
                 dari {{ $agendas->total() }} agenda

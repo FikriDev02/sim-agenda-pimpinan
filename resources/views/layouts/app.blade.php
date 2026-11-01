@@ -73,9 +73,9 @@
                         'roles' => ['pimpinan'],
                     ],
                     [
-                        'label' => 'Agenda Pimpinan',
+                        'label' => 'Jadwal Pimpinan',
                         'route' => 'agendas.index',
-                        'active' => ['agendas.*'],
+                        'active' => ['agendas.index', 'agendas.show'],
                         'icon' => 'calendar',
                         'roles' => [
                             'staff_pimpinan',
@@ -136,9 +136,9 @@
                         ],
                     ],
                     [
-                        'label' => 'Riwayat Aktivitas',
-                        'route' => 'activity-logs.index',
-                        'active' => ['activity-logs.*'],
+                        'label' => 'Riwayat Agenda',
+                        'route' => 'agendas.history',
+                        'active' => ['agendas.history'],
                         'icon' => 'history',
                         'roles' => [
                             'superadmin',

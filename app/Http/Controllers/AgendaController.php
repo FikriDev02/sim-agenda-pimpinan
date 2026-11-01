@@ -14,17 +14,24 @@ class AgendaController extends Controller
 
     public function index(Request $request): View
     {
-        return view('agendas.index', [
+        return view($this->agendaView($request, 'index'), [
             'agendas' => $this->agendaService->agendas($request->only(['search', 'status', 'from', 'to']), $request->user()),
         ]);
     }
 
-    public function show(Agenda $agenda): View
+    public function show(Request $request, Agenda $agenda): View
     {
         $agenda->load(['leader', 'request.applicant', 'request.meetingType']);
         abort_if(auth()->user()->hasRole('pimpinan') && $agenda->leader_id !== auth()->id(), 403);
 
-        return view('agendas.show', compact('agenda'));
+        return view($this->agendaView($request, 'show'), compact('agenda'));
+    }
+
+    public function history(Request $request): View
+    {
+        return view('superadmin.agendas.history', [
+            'riwayatList' => $this->agendaService->agendaHistory(),
+        ]);
     }
 
     public function update(Request $request, Agenda $agenda): RedirectResponse
@@ -47,5 +54,12 @@ class AgendaController extends Controller
         $this->agendaService->setExecutionStatus($agenda, $data['status'], $request->user());
 
         return back()->with('success', 'Status agenda berhasil diperbarui.');
+    }
+
+    private function agendaView(Request $request, string $page): string
+    {
+        return $request->user()->hasRole('pimpinan')
+            ? "pimpinan.agendas.{$page}"
+            : "staff.agendas.{$page}";
     }
 }

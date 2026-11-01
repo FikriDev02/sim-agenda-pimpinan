@@ -25,4 +25,9 @@ class AgendaStatusHistory extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function agenda(): BelongsTo
+    {
+        return $this->belongsTo(Agenda::class);
+    }
 }

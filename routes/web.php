@@ -60,6 +60,8 @@ Route::middleware('auth')->group(function () {
             ->except(['show']);
         Route::patch('/users/{user}/status', [UserController::class, 'toggleStatus'])
             ->name('users.toggle-status');
+        Route::get('/riwayat-agenda', [AgendaController::class, 'history'])
+            ->name('agendas.history');
     });
 
     /*

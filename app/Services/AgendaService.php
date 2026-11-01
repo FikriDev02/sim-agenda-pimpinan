@@ -27,6 +27,11 @@ class AgendaService
         return $this->repository->agendas($filters, $user?->hasRole('pimpinan') ? $user->id : null);
     }
 
+    public function agendaHistory()
+    {
+        return $this->repository->agendaHistory();
+    }
+
     public function leaders()
     {
         return $this->repository->activeLeaders();
@@ -184,8 +189,34 @@ class AgendaService
         if ($this->repository->requestConflict($agenda->leader_id, $data['agenda_date'], $data['start_time'], $data['end_time'], $agenda->agenda_request_id)) {
             throw ValidationException::withMessages(['agenda_date' => 'Jadwal pimpinan bertabrakan dengan agenda lain.']);
         }
-        $this->repository->updateAgenda($agenda, $data + ['managed_by' => $actor->id]);
-        $this->repository->syncAgendaRequest($agenda, $data);
+        DB::transaction(function () use ($agenda, $data, $actor) {
+            $changedFields = collect(['title', 'location', 'agenda_date', 'start_time', 'end_time'])
+                ->filter(function (string $field) use ($agenda, $data) {
+                    $currentValue = $field === 'agenda_date'
+                        ? $agenda->agenda_date->format('Y-m-d')
+                        : (string) $agenda->{$field};
+
+                    return $currentValue !== (string) $data[$field];
+                })
+                ->map(fn (string $field) => match ($field) {
+                    'agenda_date' => 'tanggal',
+                    'start_time', 'end_time' => 'waktu',
+                    default => $field === 'title' ? 'judul' : 'lokasi',
+                })
+                ->unique()
+                ->implode(', ');
+
+            $this->repository->updateAgenda($agenda, $data + ['managed_by' => $actor->id]);
+            $this->repository->syncAgendaRequest($agenda, $data);
+            $this->recordStatus(
+                $agenda->request,
+                $actor,
+                $agenda->execution_status,
+                $agenda->execution_status,
+                'Data agenda diperbarui' . ($changedFields ? ": {$changedFields}." : '.'),
+                $agenda->id
+            );
+        });
     }
 
     public function setExecutionStatus(Agenda $agenda, string $status, User $actor): void
@@ -193,10 +224,21 @@ class AgendaService
         if ($agenda->execution_status !== 'terjadwal') {
             throw ValidationException::withMessages(['agenda' => 'Status agenda ini sudah final.']);
         }
-        $this->repository->updateAgenda($agenda, [
-            'execution_status' => $status, 'completed_at' => $status === 'selesai' ? now() : null,
-            'managed_by' => $actor->id,
-        ]);
+        DB::transaction(function () use ($agenda, $status, $actor) {
+            $oldStatus = $agenda->execution_status;
+            $this->repository->updateAgenda($agenda, [
+                'execution_status' => $status, 'completed_at' => $status === 'selesai' ? now() : null,
+                'managed_by' => $actor->id,
+            ]);
+            $this->recordStatus(
+                $agenda->request,
+                $actor,
+                $oldStatus,
+                $status,
+                $status === 'selesai' ? 'Agenda ditandai selesai.' : 'Agenda dibatalkan.',
+                $agenda->id
+            );
+        });
     }
 
     private function validateSchedule(array $data): void
