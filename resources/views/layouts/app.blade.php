@@ -95,7 +95,7 @@
                         'permission' => 'master_pimpinan.manage',
                     ],
                     [
-                        'label' => 'Jenis Pertemuan',
+                        'label' => 'Master Jenis Pertemuan',
                         'route' => 'meeting-types.index',
                         'active' => ['meeting-types.*'],
                         'icon' => 'tags',
@@ -187,7 +187,7 @@
             </div>
 
             {{-- Navigation --}}
-            <nav class="flex-1 space-y-7 overflow-y-auto px-3 py-6">
+            <nav class="scrollbar-hide flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
                 @foreach ($visibleNavigation as $group)
                     <div>
                         <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-red-100/65">

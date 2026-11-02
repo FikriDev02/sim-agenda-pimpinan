@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @php
-    $isApplicant = auth()->user()->can('agenda_requests.own.view')
+    $isApplicant = auth()->user()->hasRole('superadmin')
+        || (auth()->user()->can('agenda_requests.own.view')
         && ! auth()->user()->can('agenda_requests.inbox.view')
-        && ! auth()->user()->can('agenda_requests.approval.view');
+        && ! auth()->user()->can('agenda_requests.approval.view'));
     $isApproval = request()->routeIs('agenda-requests.approvals');
     $pageTitle = $isApplicant ? 'Status Permintaan Pertemuan' : ($isInbox ? 'Agenda Masuk' : 'Persetujuan Agenda');
     $statusMeta = [

@@ -32,3 +32,13 @@ body {
     color: var(--foreground);
     font-family: var(--font-sans);
 }
+
+/* Keep sidebar navigation usable without displaying a scrollbar panel. */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}

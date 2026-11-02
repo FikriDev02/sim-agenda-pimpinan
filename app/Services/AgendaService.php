@@ -116,7 +116,8 @@ class AgendaService
 
     public function updateRequest(AgendaRequest $request, User $user, array $data): void
     {
-        if ($request->user_id !== $user->id || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
+        if ((! $user->hasRole('superadmin') && $request->user_id !== $user->id)
+            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
             throw ValidationException::withMessages(['agenda' => 'Permohonan ini tidak dapat diubah.']);
         }
 
@@ -142,7 +143,8 @@ class AgendaService
 
     public function deleteRequest(AgendaRequest $request, User $user): void
     {
-        if ($request->user_id !== $user->id || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
+        if ((! $user->hasRole('superadmin') && $request->user_id !== $user->id)
+            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
             throw ValidationException::withMessages(['agenda' => 'Permohonan ini tidak dapat dihapus.']);
         }
 
@@ -171,7 +173,9 @@ class AgendaService
         DB::transaction(function () use ($request, $actor, $reason, $expectedStatus) {
             $locked = $this->repository->lockRequest($request->id);
             $this->ensureStatus($locked, $expectedStatus);
-            if ($expectedStatus === 'menunggu_persetujuan_pimpinan' && $locked->leader_id !== $actor->id) {
+            if ($expectedStatus === 'menunggu_persetujuan_pimpinan'
+                && ! $actor->hasRole('superadmin')
+                && $locked->leader_id !== $actor->id) {
                 throw ValidationException::withMessages(['agenda' => 'Permohonan ini bukan ditujukan kepada Anda.']);
             }
 
@@ -192,7 +196,7 @@ class AgendaService
         DB::transaction(function () use ($request, $actor) {
             $locked = $this->repository->lockRequest($request->id);
             $this->ensureStatus($locked, 'menunggu_persetujuan_pimpinan');
-            if ($locked->leader_id !== $actor->id) {
+            if (! $actor->hasRole('superadmin') && $locked->leader_id !== $actor->id) {
                 throw ValidationException::withMessages(['agenda' => 'Permohonan ini bukan ditujukan kepada Anda.']);
             }
 
