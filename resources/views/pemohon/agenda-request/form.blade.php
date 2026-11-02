@@ -81,14 +81,17 @@
             </div>
 
             <div>
-                <label for="location" class="mb-2 block text-sm font-medium text-slate-700">
+                <label for="location_id" class="mb-2 block text-sm font-medium text-slate-700">
                     Lokasi <span class="text-red-500">*</span>
                 </label>
-                <input type="text" id="location" name="location"
-                    value="{{ old('location', $agendaRequest?->location) }}"
-                    placeholder="Contoh: Ruang Rapat Rektorat" required maxlength="255"
-                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('location') border-red-400 @enderror">
-                @error('location') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
+                <select id="location_id" name="location_id" required
+                    class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('location_id') border-red-400 @enderror">
+                    <option value="">Pilih lokasi</option>
+                    @foreach ($locations as $location)
+                        <option value="{{ $location->id }}" @selected(old('location_id', $agendaRequest?->location_id) == $location->id)>{{ $location->name }}</option>
+                    @endforeach
+                </select>
+                @error('location_id') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">

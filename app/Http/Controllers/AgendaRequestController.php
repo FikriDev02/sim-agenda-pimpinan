@@ -102,10 +102,10 @@ class AgendaRequestController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'meeting_type_id' => ['required', 'exists:meeting_types,id'],
+            'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
             'leader_id' => ['required', Rule::exists('master_pimpinans', 'user_id')],
             'description' => ['nullable', 'string', 'max:5000'],
             'purpose' => ['required', 'string', 'max:5000'],
-            'location' => ['required', 'string', 'max:255'],
             'agenda_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
@@ -118,6 +118,7 @@ class AgendaRequestController extends Controller
             'agendaRequest' => $agendaRequest,
             'leaders' => $this->agendaService->leaders(),
             'meetingTypes' => $this->agendaService->meetingTypes(),
+            'locations' => $this->agendaService->locations(),
         ];
     }
 

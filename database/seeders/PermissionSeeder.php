@@ -35,6 +35,7 @@ class PermissionSeeder extends Seeder
 
             'master_pimpinan.manage',
             'meeting_types.manage',
+            'locations.manage',
         ];
 
         $permissionModels = [];
@@ -68,6 +69,7 @@ class PermissionSeeder extends Seeder
                 'agendas.status',
                 'master_pimpinan.manage',
                 'meeting_types.manage',
+                'locations.manage',
                 'agendas.history.view',
                 'agendas.history.print',
             ],

@@ -43,7 +43,26 @@
         </div>
     @endif
 
+    {{-- Statistik --}}
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Total Pimpinan</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-900">{{ $stats['total'] }}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Aktif</p>
+            <p class="mt-2 text-2xl font-semibold text-green-600">{{ $stats['active'] }}</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+            <p class="text-sm text-slate-500">Nonaktif</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-500">{{ $stats['inactive'] }}</p>
+        </div>
+    </div>
+
     {{-- Filter --}}
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
     <form method="GET" action="{{ route('master-pimpinan.index') }}">
         <div class="flex flex-col gap-3 sm:flex-row">
             <div class="relative flex-1">
@@ -81,7 +100,7 @@
 
             <button
                 type="submit"
-                class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                class="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-hover"
             >
                 Filter
             </button>
@@ -96,6 +115,7 @@
             @endif
         </div>
     </form>
+    </div>
 
     {{-- Table --}}
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">

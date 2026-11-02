@@ -102,6 +102,13 @@
                         'permission' => 'meeting_types.manage',
                     ],
                     [
+                        'label' => 'Master Lokasi',
+                        'route' => 'locations.index',
+                        'active' => ['locations.*'],
+                        'icon' => 'map-pin',
+                        'permission' => 'locations.manage',
+                    ],
+                    [
                         'label' => 'Master Pengguna',
                         'route' => 'users.index',
                         'active' => ['users.*'],

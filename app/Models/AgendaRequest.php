@@ -13,6 +13,7 @@ class AgendaRequest extends Model
         'user_id',
         'leader_id',
         'meeting_type_id',
+        'location_id',
         'title',
         'description',
         'purpose',
@@ -49,6 +50,11 @@ class AgendaRequest extends Model
     public function meetingType(): BelongsTo
     {
         return $this->belongsTo(MeetingType::class);
+    }
+
+    public function locationMaster(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'location_id');
     }
 
     public function agenda(): HasOne

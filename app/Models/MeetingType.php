@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MeetingType extends Model
 {
@@ -19,8 +20,8 @@ class MeetingType extends Model
         ];
     }
 
-//     public function agendaRequests(): HasMany
-//     {
-//         return $this->hasMany(AgendaRequest::class);
-//     }
+    public function agendaRequests(): HasMany
+    {
+        return $this->hasMany(AgendaRequest::class);
+    }
 }

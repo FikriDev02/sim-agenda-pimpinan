@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use App\Models\AgendaRequest;
 use App\Models\AgendaStatusHistory;
 use App\Models\MeetingType;
+use App\Models\Location;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,11 @@ class AgendaRepository
     public function activeMeetingTypes()
     {
         return MeetingType::where('is_active', true)->orderBy('name')->get();
+    }
+
+    public function activeLocations()
+    {
+        return Location::where('is_active', true)->orderBy('name')->get();
     }
 
     public function requestConflict(int $leaderId, string $date, string $start, string $end, ?int $exceptRequest = null): bool

@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MasterPimpinanController;
 use App\Http\Controllers\MeetingTypeController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -102,6 +103,19 @@ Route::middleware('auth')->group(function () {
                 Route::put('/{meetingType}', 'update')->name('update');
                 Route::patch('/{meetingType}/status', 'toggleStatus')
                     ->name('toggle-status');
+            });
+
+        // Master Lokasi
+        Route::prefix('lokasi')->middleware('permission:locations.manage')
+            ->name('locations.')
+            ->controller(LocationController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{location}/edit', 'edit')->name('edit');
+                Route::put('/{location}', 'update')->name('update');
+                Route::patch('/{location}/status', 'toggleStatus')->name('toggle-status');
             });
 
     Route::middleware('permission:agenda_requests.own.view')->group(function () {

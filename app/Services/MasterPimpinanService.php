@@ -18,6 +18,11 @@ class MasterPimpinanService
         return $this->pimpinanRepository->getAll($filters);
     }
 
+    public function getStatistics(): array
+    {
+        return $this->pimpinanRepository->getStatistics();
+    }
+
     public function getAvailableUsers(?int $exceptPimpinanId = null)
     {
         return $this->pimpinanRepository->getAvailableUsers($exceptPimpinanId);

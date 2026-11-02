@@ -29,6 +29,15 @@ class MasterPimpinanRepository
             ->withQueryString();
     }
 
+    public function getStatistics(): array
+    {
+        return [
+            'total' => MasterPimpinan::count(),
+            'active' => MasterPimpinan::whereHas('user', fn ($query) => $query->where('is_active', true))->count(),
+            'inactive' => MasterPimpinan::whereHas('user', fn ($query) => $query->where('is_active', false))->count(),
+        ];
+    }
+
     public function getAvailableUsers(?int $exceptPimpinanId = null)
     {
         return User::role('pimpinan')

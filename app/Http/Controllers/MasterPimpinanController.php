@@ -20,7 +20,9 @@ class MasterPimpinanController extends Controller
             $request->only(['search', 'status'])
         );
 
-        return view('staff.pimpinan.index', compact('pimpinans'));
+        $stats = $this->pimpinanService->getStatistics();
+
+        return view('staff.pimpinan.index', compact('pimpinans', 'stats'));
     }
 
     /**
