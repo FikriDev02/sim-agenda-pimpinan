@@ -16,15 +16,15 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->hasRole('superadmin')) {
+        if ($user->can('users.manage') && $user->can('agendas.history.view')) {
             return $this->superadmin();
         }
 
-        if ($user->hasRole('staff_pimpinan')) {
+        if ($user->can('agenda_requests.inbox.view') && $user->can('master_pimpinan.manage')) {
             return $this->roleDashboard('staff_pimpinan', $user);
         }
 
-        if ($user->hasRole('pimpinan')) {
+        if ($user->can('agenda_requests.approval.view') && ! $user->can('agendas.edit')) {
             return $this->roleDashboard('pimpinan', $user);
         }
 

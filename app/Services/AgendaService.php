@@ -17,14 +17,28 @@ class AgendaService
     {
         return $this->repository->requests(
             $filters,
-            $user?->hasRole('pemohon') ? $user->id : null,
-            $user?->hasRole('pimpinan') ? $user->id : null
+            $user?->can('agenda_requests.own.view')
+                && ! $user->can('agenda_requests.inbox.view')
+                && ! $user->can('agenda_requests.approval.view')
+                ? $user->id
+                : null,
+            $user?->can('agenda_requests.approval.view')
+                && ! $user->can('agenda_requests.inbox.view')
+                && ! $user->can('agendas.edit')
+                ? $user->id
+                : null
         );
     }
 
     public function agendas(array $filters = [], ?User $user = null)
     {
-        return $this->repository->agendas($filters, $user?->hasRole('pimpinan') ? $user->id : null);
+        return $this->repository->agendas(
+            $filters,
+            $user?->can('agenda_requests.approval.view')
+                && ! $user->can('agendas.edit')
+                ? $user->id
+                : null
+        );
     }
 
     public function agendaHistory()
@@ -51,11 +65,19 @@ class AgendaService
     {
         $detail = $this->repository->requestDetail($request->id);
 
-        if ($user->hasRole('pemohon') && $detail->user_id !== $user->id) {
+        $isOwnRequestOnly = $user->can('agenda_requests.own.view')
+            && ! $user->can('agenda_requests.inbox.view')
+            && ! $user->can('agenda_requests.approval.view');
+
+        $isLeaderOnly = $user->can('agenda_requests.approval.view')
+            && ! $user->can('agenda_requests.inbox.view')
+            && ! $user->can('agendas.edit');
+
+        if ($isOwnRequestOnly && $detail->user_id !== $user->id) {
             abort(403);
         }
 
-        if ($user->hasRole('pimpinan') && $detail->leader_id !== $user->id) {
+        if ($isLeaderOnly && $detail->leader_id !== $user->id) {
             abort(403);
         }
 
@@ -222,7 +244,7 @@ class AgendaService
                 $actor,
                 $agenda->execution_status,
                 $agenda->execution_status,
-                'Data agenda diperbarui' . ($changedFields ? ": {$changedFields}." : '.'),
+                'Data agenda diperbarui'.($changedFields ? ": {$changedFields}." : '.'),
                 $agenda->id
             );
         });

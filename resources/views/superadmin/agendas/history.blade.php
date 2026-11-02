@@ -17,15 +17,17 @@
             </p>
         </div>
 
-        <a
-            href="{{ route('agendas.history.print') }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
-        >
-            <i data-lucide="printer" class="size-4"></i>
-            <span>Cetak Laporan</span>
-        </a>
+        @can('agendas.history.print')
+            <a
+                href="{{ route('agendas.history.print') }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
+            >
+                <i data-lucide="printer" class="size-4"></i>
+                <span>Cetak Laporan</span>
+            </a>
+        @endcan
     </div>
 
     {{-- Table --}}

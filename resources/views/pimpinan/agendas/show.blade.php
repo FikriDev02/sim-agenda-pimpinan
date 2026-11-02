@@ -71,7 +71,8 @@
         </dl>
     </div>
 
-    @if (auth()->user()->hasAnyRole(['staff_pimpinan', 'superadmin']) && $agenda->execution_status === 'terjadwal')
+    @can('agendas.edit')
+    @if ($agenda->execution_status === 'terjadwal')
         {{-- Update Agenda --}}
         <form method="POST" action="{{ route('agendas.update', $agenda) }}"
             class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -138,6 +139,10 @@
             </div>
         </form>
 
+    @endif
+    @endcan
+
+    @can('agendas.status')
         {{-- Execution Status --}}
         <div class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -166,6 +171,6 @@
                 </form>
             </div>
         </div>
-    @endif
+    @endcan
 </div>
 @endsection

@@ -22,7 +22,12 @@ class AgendaController extends Controller
     public function show(Request $request, Agenda $agenda): View
     {
         $agenda->load(['leader', 'request.applicant', 'request.meetingType']);
-        abort_if(auth()->user()->hasRole('pimpinan') && $agenda->leader_id !== auth()->id(), 403);
+        abort_if(
+            $request->user()->can('agenda_requests.approval.view')
+                && ! $request->user()->can('agendas.edit')
+                && $agenda->leader_id !== $request->user()->id,
+            403
+        );
 
         return view($this->agendaView($request, 'show'), compact('agenda'));
     }
@@ -65,7 +70,8 @@ class AgendaController extends Controller
 
     private function agendaView(Request $request, string $page): string
     {
-        return $request->user()->hasRole('pimpinan')
+        return $request->user()->can('agenda_requests.approval.view')
+            && ! $request->user()->can('agendas.edit')
             ? "pimpinan.agendas.{$page}"
             : "staff.agendas.{$page}";
     }

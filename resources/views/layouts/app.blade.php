@@ -38,12 +38,7 @@
                         'route' => 'dashboard',
                         'active' => ['dashboard'],
                         'icon' => 'layout-dashboard',
-                        'roles' => [
-                            'superadmin',
-                            'staff_pimpinan',
-                            'pimpinan',
-                            'pemohon',
-                        ],
+                        'permission' => 'dashboard.view',
                     ],
                 ],
             ],
@@ -56,44 +51,35 @@
                         'route' => 'agenda-requests.inbox',
                         'active' => ['agenda-requests.inbox'],
                         'icon' => 'inbox',
-                        'roles' => [
-                            'staff_pimpinan',
-                            'superadmin',
-                        ],
+                        'permission' => 'agenda_requests.inbox.view',
                     ],
                     [
                         'label' => 'Permohonan Saya',
                         'route' => 'agenda-requests.index',
                         'active' => ['agenda-requests.index', 'agenda-requests.create', 'agenda-requests.edit'],
                         'icon' => 'inbox',
-                        'roles' => ['pemohon'],
+                        'permission' => 'agenda_requests.own.view',
                     ],
                     [
                         'label' => 'Persetujuan Agenda',
                         'route' => 'agenda-requests.approvals',
                         'active' => ['agenda-requests.approvals'],
                         'icon' => 'inbox',
-                        'roles' => ['pimpinan'],
+                        'permission' => 'agenda_requests.approval.view',
                     ],
                     [
                         'label' => 'Jadwal Pimpinan',
                         'route' => 'agendas.index',
                         'active' => ['agendas.index', 'agendas.show'],
                         'icon' => 'calendar-days',
-                        'roles' => [
-                            'staff_pimpinan',
-                            'pimpinan',
-                            'superadmin',
-                        ],
+                        'permission' => 'agendas.view',
                     ],
                     [
                         'label' => 'Riwayat Agenda',
                         'route' => 'agendas.history',
                         'active' => ['agendas.history'],
                         'icon' => 'history',
-                        'roles' => [
-                            'superadmin',
-                        ],
+                        'permission' => 'agendas.history.view',
                     ],
                 ],
             ],
@@ -106,29 +92,21 @@
                         'route' => 'master-pimpinan.index',
                         'active' => ['master-pimpinan.*'],
                         'icon' => 'users',
-                        'roles' => [
-                            'staff_pimpinan',
-                            'superadmin',
-                        ],
+                        'permission' => 'master_pimpinan.manage',
                     ],
                     [
                         'label' => 'Jenis Pertemuan',
                         'route' => 'meeting-types.index',
                         'active' => ['meeting-types.*'],
                         'icon' => 'tags',
-                        'roles' => [
-                            'staff_pimpinan',
-                            'superadmin',
-                        ],
+                        'permission' => 'meeting_types.manage',
                     ],
                     [
                         'label' => 'Master Pengguna',
                         'route' => 'users.index',
                         'active' => ['users.*'],
                         'icon' => 'user-cog',
-                        'roles' => [
-                            'superadmin',
-                        ],
+                        'permission' => 'users.manage',
                     ],
                 ],
             ],
@@ -141,9 +119,9 @@
         */
 
         $visibleNavigation = collect($navigation)
-            ->map(function (array $group) use ($role) {
+            ->map(function (array $group) use ($user) {
                 $group['items'] = collect($group['items'])
-                    ->filter(fn (array $item) => in_array($role, $item['roles']) && Route::has($item['route']));
+                    ->filter(fn (array $item) => $user?->can($item['permission']) && Route::has($item['route']));
 
                 return $group;
             })

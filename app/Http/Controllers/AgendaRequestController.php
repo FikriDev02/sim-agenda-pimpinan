@@ -28,11 +28,15 @@ class AgendaRequestController extends Controller
 
     public function show(Request $request, AgendaRequest $agendaRequest): View
     {
-        return view($request->user()->hasRole('pemohon')
+        $view = $request->user()->can('agenda_requests.own.view')
+            && ! $request->user()->can('agenda_requests.inbox.view')
+            && ! $request->user()->can('agenda_requests.approval.view')
             ? 'pemohon.agenda-request.show'
-            : 'staff.agenda-request.show', [
-                'agendaRequest' => $this->agendaService->requestDetail($agendaRequest, $request->user()),
-            ]);
+            : 'staff.agenda-request.show';
+
+        return view($view, [
+            'agendaRequest' => $this->agendaService->requestDetail($agendaRequest, $request->user()),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -119,7 +123,9 @@ class AgendaRequestController extends Controller
 
     private function indexView(Request $request): string
     {
-        if ($request->user()->hasRole('pemohon')) {
+        if ($request->user()->can('agenda_requests.own.view')
+            && ! $request->user()->can('agenda_requests.inbox.view')
+            && ! $request->user()->can('agenda_requests.approval.view')) {
             return 'pemohon.agenda-request.index';
         }
 
