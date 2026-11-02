@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\UserRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +15,21 @@ class UserService
     public function __construct(
         protected UserRepository $userRepository
     ) {}
+
+    public function getAll(array $filters = []): LengthAwarePaginator
+    {
+        return $this->userRepository->getAll($filters);
+    }
+
+    public function getRoles(): Collection
+    {
+        return $this->userRepository->getRoles();
+    }
+
+    public function getStatistics(): array
+    {
+        return $this->userRepository->getStatistics();
+    }
 
     /**
      * Membuat pengguna baru beserta role-nya.
@@ -110,6 +127,8 @@ class UserService
             ]);
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $this->userRepository->update($user, [
+            'is_active' => !$user->is_active,
+        ]);
     }
 }

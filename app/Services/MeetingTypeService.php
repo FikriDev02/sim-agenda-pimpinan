@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\MeetingType;
 use App\Repositories\MeetingTypeRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\ValidationException;
 
 class MeetingTypeService
@@ -11,6 +12,16 @@ class MeetingTypeService
     public function __construct(
         protected MeetingTypeRepository $meetingTypeRepository
     ) {}
+
+    public function getAll(array $filters = []): LengthAwarePaginator
+    {
+        return $this->meetingTypeRepository->getAll($filters);
+    }
+
+    public function getStatistics(): array
+    {
+        return $this->meetingTypeRepository->getStatistics();
+    }
 
     /**
      * Membuat jenis pertemuan.
@@ -50,7 +61,7 @@ class MeetingTypeService
             }
         }
 
-        $meetingType->update([
+        $this->meetingTypeRepository->update($meetingType, [
             'is_active' => !$meetingType->is_active,
         ]);
     }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Repositories\UserRepository;
 use App\Services\UserService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +13,6 @@ use Illuminate\View\View;
 class UserController extends Controller
 {
     public function __construct(
-        protected UserRepository $userRepository,
         protected UserService $userService
     ) {}
 
@@ -23,13 +21,13 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
-        $users = $this->userRepository->getAll(
+        $users = $this->userService->getAll(
             $request->only(['search', 'role'])
         );
 
-        $roles = $this->userRepository->getRoles();
+        $roles = $this->userService->getRoles();
 
-        $stats = $this->userRepository->getStatistics();
+        $stats = $this->userService->getStatistics();
 
         return view('superadmin.user.index', compact(
             'users',
@@ -43,7 +41,7 @@ class UserController extends Controller
      */
     public function create(): View
     {
-        $roles = $this->userRepository->getRoles();
+        $roles = $this->userService->getRoles();
 
         return view('superadmin.user.create', compact('roles'));
     }
@@ -89,7 +87,7 @@ class UserController extends Controller
     {
         $user->load('roles');
 
-        $roles = $this->userRepository->getRoles();
+        $roles = $this->userService->getRoles();
 
         return view('superadmin.user.edit', compact(
             'user',

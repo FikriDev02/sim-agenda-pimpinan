@@ -70,6 +70,13 @@ class AgendaRepository
         return Location::where('is_active', true)->orderBy('name')->get();
     }
 
+    public function activeLocation(int $id): Location
+    {
+        return Location::whereKey($id)
+            ->where('is_active', true)
+            ->firstOrFail();
+    }
+
     public function requestConflict(int $leaderId, string $date, string $start, string $end, ?int $exceptRequest = null): bool
     {
         return Agenda::where('execution_status', 'terjadwal')->whereDate('agenda_date', $date)

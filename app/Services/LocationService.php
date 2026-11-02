@@ -35,6 +35,8 @@ class LocationService
             ]);
         }
 
-        $location->update(['is_active' => ! $location->is_active]);
+        $this->repository->update($location, [
+            'is_active' => ! $location->is_active,
+        ]);
     }
 }

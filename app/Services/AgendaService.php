@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Agenda;
 use App\Models\AgendaRequest;
 use App\Models\User;
-use App\Models\Location;
 use App\Repositories\AgendaRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -94,7 +93,7 @@ class AgendaService
     {
         $this->validateSchedule($data);
 
-        $data['location'] = Location::findOrFail($data['location_id'])->name;
+        $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
 
         return DB::transaction(function () use ($user, $data) {
             $request = $this->repository->createRequest($data + [
@@ -123,7 +122,7 @@ class AgendaService
 
         $this->validateSchedule($data);
 
-        $data['location'] = Location::findOrFail($data['location_id'])->name;
+        $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
 
         DB::transaction(function () use ($request, $user, $data) {
             $oldStatus = $request->status;

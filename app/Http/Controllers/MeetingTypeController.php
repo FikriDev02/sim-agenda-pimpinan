@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\MeetingType;
-use App\Repositories\MeetingTypeRepository;
 use App\Services\MeetingTypeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +12,6 @@ use Illuminate\View\View;
 class MeetingTypeController extends Controller
 {
     public function __construct(
-        protected MeetingTypeRepository $meetingTypeRepository,
         protected MeetingTypeService $meetingTypeService
     ) {}
 
@@ -22,11 +20,11 @@ class MeetingTypeController extends Controller
      */
     public function index(Request $request): View
     {
-        $meetingTypes = $this->meetingTypeRepository->getAll(
+        $meetingTypes = $this->meetingTypeService->getAll(
             $request->only(['search', 'status'])
         );
 
-        $stats = $this->meetingTypeRepository->getStatistics();
+        $stats = $this->meetingTypeService->getStatistics();
 
         return view('staff.meeting-type.index', compact(
             'meetingTypes',

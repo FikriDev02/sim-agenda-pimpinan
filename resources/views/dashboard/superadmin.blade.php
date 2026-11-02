@@ -171,12 +171,12 @@
 
                             <td class="whitespace-nowrap px-5 py-4">
                                 <p class="font-semibold text-slate-800">
-                                    {{ $item->applicant_name ?? '-' }}
+                                    {{ $item->applicant?->name ?? '-' }}
                                 </p>
                             </td>
 
                             <td class="whitespace-nowrap px-5 py-4 text-slate-600">
-                                {{ $item->leader_name ?? '-' }}
+                                {{ $item->leader?->name ?? '-' }}
                             </td>
 
                             <td class="whitespace-nowrap px-5 py-4">
