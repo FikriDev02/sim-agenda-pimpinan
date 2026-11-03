@@ -42,7 +42,7 @@ class AgendaController extends Controller
     public function history(Request $request): View
     {
         return view('superadmin.agendas.history', [
-            'riwayatList' => $this->agendaService->agendaHistory(),
+            'riwayatList' => $this->agendaService->agendaHistory($request->user()),
         ]);
     }
 

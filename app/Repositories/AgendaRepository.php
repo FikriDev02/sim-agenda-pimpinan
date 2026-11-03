@@ -14,10 +14,16 @@ class AgendaRepository
 {
     public function requests(array $filters = [], ?int $applicantId = null, ?int $leaderId = null)
     {
-        return AgendaRequest::with(['applicant', 'leader', 'meetingType'])
+        return AgendaRequest::with(['applicant', 'leader', 'meetingType', 'agenda'])
             ->when($applicantId, fn (Builder $q) => $q->where('user_id', $applicantId))
             ->when($leaderId, fn (Builder $q) => $q->where('leader_id', $leaderId))
-            ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
+            ->when($filters['status'] ?? null, function (Builder $q, $status) {
+                if (in_array($status, ['selesai', 'dibatalkan'], true)) {
+                    $q->whereHas('agenda', fn (Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
+                } else {
+                    $q->where('status', $status);
+                }
+            })
             ->when($filters['search'] ?? null, function (Builder $q, $search) {
                 $q->where(fn (Builder $q) => $q->where('title', 'like', "%{$search}%")
                     ->orWhereHas('applicant', fn (Builder $u) => $u->where('name', 'like', "%{$search}%")));
@@ -46,9 +52,13 @@ class AgendaRepository
             ->get();
     }
 
-    public function agendaHistory()
+    public function agendaHistory(?int $applicantId = null)
     {
         return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
+            ->when($applicantId, fn (Builder $q) => $q->whereHas(
+                'request',
+                fn (Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
+            ))
             ->orderByDesc('agenda_date')
             ->orderBy('start_time')
             ->paginate(10)

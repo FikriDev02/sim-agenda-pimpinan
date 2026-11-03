@@ -11,6 +11,8 @@
         'menunggu_verifikasi_staff' => ['Menunggu Verifikasi Staf', 'bg-amber-50 text-amber-700 ring-amber-200'],
         'menunggu_persetujuan_pimpinan' => ['Menunggu Persetujuan Pimpinan', 'bg-sky-50 text-sky-700 ring-sky-200'],
         'disetujui' => ['Disetujui Pimpinan', 'bg-green-50 text-green-700 ring-green-200'],
+        'selesai' => ['Selesai', 'bg-green-100 text-green-800'],
+        'dibatalkan' => ['Dibatalkan', 'bg-red-100 text-red-800'],
         'ditolak_staff' => ['Ditolak Staf', 'bg-red-50 text-red-700 ring-red-200'],
         'ditolak_pimpinan' => ['Ditolak Pimpinan', 'bg-red-50 text-red-700 ring-red-200'],
     ];
@@ -80,7 +82,12 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($requests as $item)
-                        @php([$statusLabel, $statusClass] = $statusMeta[$item->status])
+                        @php
+                            $displayStatus = in_array($item->agenda?->execution_status, ['selesai', 'dibatalkan'], true)
+                                ? $item->agenda->execution_status
+                                : $item->status;
+                            [$statusLabel, $statusClass] = $statusMeta[$displayStatus];
+                        @endphp
                         <tr class="transition hover:bg-slate-50/70">
                             @if ($isInbox)
                                 <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->applicant->name }}</td>

@@ -46,9 +46,11 @@ class AgendaService
         return $this->repository->publicAgendas();
     }
 
-    public function agendaHistory()
+    public function agendaHistory(?User $user = null)
     {
-        return $this->repository->agendaHistory();
+        $applicantId = $user?->hasRole('pemohon') ? $user->id : null;
+
+        return $this->repository->agendaHistory($applicantId);
     }
 
     public function agendaReport()
