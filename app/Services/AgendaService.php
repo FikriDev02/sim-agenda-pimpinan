@@ -41,6 +41,11 @@ class AgendaService
         );
     }
 
+    public function publicAgendas()
+    {
+        return $this->repository->publicAgendas();
+    }
+
     public function agendaHistory()
     {
         return $this->repository->agendaHistory();

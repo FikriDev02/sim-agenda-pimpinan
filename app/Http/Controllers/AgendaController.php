@@ -19,6 +19,13 @@ class AgendaController extends Controller
         ]);
     }
 
+    public function display(): View
+    {
+        return view('display.agendas', [
+            'agendas' => $this->agendaService->publicAgendas(),
+        ]);
+    }
+
     public function show(Request $request, Agenda $agenda): View
     {
         $agenda->load(['leader', 'request.applicant', 'request.meetingType']);

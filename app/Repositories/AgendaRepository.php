@@ -36,6 +36,16 @@ class AgendaRepository
             ->orderByDesc('agenda_date')->orderBy('start_time')->paginate(10)->withQueryString();
     }
 
+    public function publicAgendas()
+    {
+        return Agenda::with('leader')
+            ->where('execution_status', 'terjadwal')
+            ->whereDate('agenda_date', '>=', today())
+            ->orderBy('agenda_date')
+            ->orderBy('start_time')
+            ->get();
+    }
+
     public function agendaHistory()
     {
         return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
