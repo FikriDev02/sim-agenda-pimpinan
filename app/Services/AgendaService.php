@@ -30,6 +30,11 @@ class AgendaService
         );
     }
 
+    public function inboxReport(array $filters = [])
+    {
+        return $this->repository->requestReport($filters);
+    }
+
     public function agendas(array $filters = [], ?User $user = null)
     {
         return $this->repository->agendas(

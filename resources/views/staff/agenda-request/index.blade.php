@@ -25,7 +25,11 @@
             <h2 class="text-xl font-bold text-slate-900">{{ $pageTitle }}</h2>
             <p class="mt-1 text-sm text-slate-500">{{ $isApplicant ? 'Pantau status verifikasi dan tindak lanjut dari seluruh pengajuan agenda Anda.' : 'Kelola permohonan agenda sesuai kewenangan Anda.' }}</p>
         </div>
-        @if ($isApplicant)
+        @if ($isInbox)
+            <a href="{{ route('agenda-requests.inbox.print', request()->only(['search', 'status'])) }}" target="_blank" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover">
+                Cetak Agenda Masuk
+            </a>
+        @elseif ($isApplicant)
             <a href="{{ route('agenda-requests.create') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover">
                 <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>
                 Ajukan Agenda

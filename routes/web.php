@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:agenda_requests.inbox.view')->group(function () {
 
         Route::get('/agenda-masuk', [AgendaRequestController::class, 'index'])->name('agenda-requests.inbox');
+        Route::get('/agenda-masuk/cetak', [AgendaRequestController::class, 'printInbox'])->name('agenda-requests.inbox.print');
         Route::get('/agenda-masuk/{agendaRequest}', [AgendaRequestController::class, 'show'])->name('agenda-requests.inbox.show');
         Route::post('/agenda-masuk/{agendaRequest}/teruskan', [AgendaRequestController::class, 'forward'])->name('agenda-requests.forward')->middleware('permission:agenda_requests.forward');
         Route::post('/agenda-masuk/{agendaRequest}/tolak', [AgendaRequestController::class, 'rejectStaff'])->name('agenda-requests.reject-staff')->middleware('permission:agenda_requests.reject');

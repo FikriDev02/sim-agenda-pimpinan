@@ -31,6 +31,23 @@ class AgendaRepository
             ->latest()->paginate(10)->withQueryString();
     }
 
+    public function requestReport(array $filters = [])
+    {
+        return AgendaRequest::with(['applicant', 'leader'])
+            ->when($filters['status'] ?? null, function (Builder $q, $status) {
+                if (in_array($status, ['selesai', 'dibatalkan'], true)) {
+                    $q->whereHas('agenda', fn (Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
+                } else {
+                    $q->where('status', $status);
+                }
+            })
+            ->when($filters['search'] ?? null, function (Builder $q, $search) {
+                $q->where(fn (Builder $q) => $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('applicant', fn (Builder $u) => $u->where('name', 'like', "%{$search}%")));
+            })
+            ->orderBy('agenda_date')->orderBy('start_time')->get();
+    }
+
     public function agendas(array $filters = [], ?int $leaderId = null)
     {
         return Agenda::with(['leader', 'request.applicant', 'request.meetingType'])

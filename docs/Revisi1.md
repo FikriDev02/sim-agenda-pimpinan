@@ -15,7 +15,7 @@
 
 4. untuk format cetak pdf yang sudah selesai itu di pakaikan logo baru posisi nya logonya ada di sebelah pojok kiri atas dan untuk kalimat (Laporan Riwayat & Arsip Agenda Universitas Muhammadiyah Kendari Dicetak pada 04 November 2026, 08:53 WITA) di taruh di bagian tengah [SUDAH]
 
-5. untuk menu agenda masuk di table daftar permohonan yang ada di menu dashboard super admin/staf pimpinan perlu di cetak sebagai pdf untuk kolom-kolomnya (Pemohon, Pimpinan Tujuan, Agenda, Waktu dan tanggal)
+5. untuk menu agenda masuk di table daftar permohonan yang ada di menu dashboard super admin/staf pimpinan perlu di cetak sebagai pdf untuk kolom-kolomnya (Pemohon, Pimpinan Tujuan, Agenda, Waktu dan tanggal) [SUDAH]
 
 6. untuk agenda yang belum di setujui dan sudah di setujui itu jam nya bisa di ubah dan pemohon tau kalua jam yang telah di ajukan jam nya sudah di ubah [SUDAH]
     

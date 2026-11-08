@@ -21,6 +21,13 @@ class AgendaRequestController extends Controller
         ]);
     }
 
+    public function printInbox(Request $request): View
+    {
+        return view('staff.agenda-request.print', [
+            'requests' => $this->agendaService->inboxReport($request->only(['search', 'status'])),
+        ]);
+    }
+
     public function create(): View
     {
         return view('pemohon.agenda-request.form', $this->formData());
