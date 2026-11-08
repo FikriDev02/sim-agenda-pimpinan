@@ -8,15 +8,20 @@
 </head>
 <body class="bg-slate-100 p-6 font-sans text-slate-900 print:bg-white print:p-0">
     <main class="mx-auto max-w-5xl bg-white p-8 shadow-sm print:max-w-none print:p-0 print:shadow-none">
-        <div class="mb-6 flex items-start justify-between border-b border-slate-200 pb-5">
+        <div class="mb-6 grid items-center gap-4 border-b border-slate-200 pb-5 sm:grid-cols-[1fr_auto_1fr]">
             <div>
-                <h1 class="text-xl font-bold">Laporan Riwayat & Arsip Agenda</h1>
-                <p class="mt-1 text-sm text-slate-500">Universitas Muhammadiyah Kendari</p>
-                <p class="mt-1 text-xs text-slate-500">Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WITA</p>
+                <img src="{{ asset('images/logo-new.jpeg') }}" alt="Universitas Muhammadiyah Kendari" class="h-auto w-full max-w-[12rem] object-contain object-left">
             </div>
-            <button type="button" onclick="window.print()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground print:hidden">
-                Cetak
-            </button>
+            <div class="text-center">
+                <h1 class="text-lg font-bold">LAPORAN RIWAYAT & ARSIP AGENDA</h1>
+                <h1 class="text-lg font-bold">Universitas Muhammadiyah Kendari</h1>
+                <h1 class="text-lg font-bold">Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WITA</h1>
+            </div>
+            <div class="flex justify-start sm:justify-end">
+                <button type="button" onclick="window.print()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground print:hidden">
+                    Cetak
+                </button>
+            </div>
         </div>
 
         <table class="w-full border-collapse text-left text-xs">

@@ -20,9 +20,9 @@
         {{-- Panel Kiri: Branding --}}
         <section class="relative flex w-full flex-col items-center justify-center bg-gradient-to-br from-primary-hover to-primary px-6 py-10 text-center text-white md:w-5/12 md:px-10 md:py-12">
 
-            <div class="mb-6 flex size-24 items-center justify-center rounded-full border-4 border-white/30 bg-white p-2 shadow-lg">
+            <div class="mb-4 flex w-full max-w-[310px] items-center justify-center rounded-xl border-4 border-white/30 bg-white">
                 <img
-                    src="{{ asset('images/logo-umk.png') }}"
+                    src="{{ asset('images/logo-new.jpeg') }}"
                     alt="Logo Universitas Muhammadiyah Kendari"
                     class="size-full object-contain"
                     onerror="handleLogoError(this)"
