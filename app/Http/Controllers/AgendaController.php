@@ -59,8 +59,8 @@ class AgendaController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'location' => ['required', 'string', 'max:255'],
             'agenda_date' => ['required', 'date', 'after_or_equal:today'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'start_time' => ['required', 'date_format:H:i', 'after_or_equal:07:00', 'before_or_equal:20:00'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time', 'before_or_equal:20:00'],
         ]);
         $this->agendaService->updateAgenda($agenda, $data, $request->user());
 

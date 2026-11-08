@@ -108,8 +108,8 @@ class AgendaRequestController extends Controller
             'description' => ['nullable', 'string', 'max:5000'],
             'purpose' => ['required', 'string', 'max:5000'],
             'agenda_date' => ['required', 'date', 'after_or_equal:today'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'start_time' => ['required', 'date_format:H:i', 'after_or_equal:07:00', 'before_or_equal:20:00'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time', 'before_or_equal:20:00'],
         ]);
     }
 

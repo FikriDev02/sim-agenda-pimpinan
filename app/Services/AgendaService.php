@@ -101,6 +101,7 @@ class AgendaService
         $this->validateSchedule($data);
 
         $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
+        $this->ensureNoScheduledConflict($data);
 
         return DB::transaction(function () use ($user, $data) {
             $request = $this->repository->createRequest($data + [
@@ -130,6 +131,7 @@ class AgendaService
         $this->validateSchedule($data);
 
         $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
+        $this->ensureNoScheduledConflict($data, $request->id);
 
         DB::transaction(function () use ($request, $user, $data) {
             $oldStatus = $request->status;
@@ -294,8 +296,30 @@ class AgendaService
 
     private function validateSchedule(array $data): void
     {
+        if ($data['start_time'] < '07:00' || $data['end_time'] > '20:00') {
+            throw ValidationException::withMessages([
+                'start_time' => 'Jam kerja pimpinan hanya tersedia pukul 07.00 sampai 20.00.',
+                'end_time' => 'Jam kerja pimpinan hanya tersedia pukul 07.00 sampai 20.00.',
+            ]);
+        }
+
         if ($data['end_time'] <= $data['start_time']) {
             throw ValidationException::withMessages(['end_time' => 'Waktu selesai harus setelah waktu mulai.']);
+        }
+    }
+
+    private function ensureNoScheduledConflict(array $data, ?int $exceptRequest = null): void
+    {
+        if ($this->repository->requestConflict(
+            $data['leader_id'],
+            $data['agenda_date'],
+            $data['start_time'],
+            $data['end_time'],
+            $exceptRequest
+        )) {
+            throw ValidationException::withMessages([
+                'agenda_date' => 'Pimpinan sudah memiliki agenda terjadwal pada waktu tersebut.',
+            ]);
         }
     }
 

@@ -33,6 +33,11 @@
             @method('PUT')
         @endif
 
+        @error('agenda')
+            <div class="mx-5 mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6">
+                {{ $message }}
+            </div>
+        @enderror
         <div class="space-y-5 p-5 sm:p-6">
 
             <div>
@@ -106,26 +111,42 @@
                     @error('agenda_date') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                 </div>
 
+                @php
+                    $timeOptions = [];
+                    for ($minutes = 7 * 60; $minutes <= 20 * 60; $minutes += 15) {
+                        $timeOptions[] = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
+                    }
+                @endphp
+
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="start_time" class="mb-2 block text-sm font-medium text-slate-700">
                             Waktu Mulai <span class="text-red-500">*</span>
                         </label>
-                        <input type="time" id="start_time" name="start_time"
-                            value="{{ old('start_time', $agendaRequest ? substr($agendaRequest->start_time, 0, 5) : '') }}" required
-                            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('start_time') border-red-400 @enderror">
+                        <select id="start_time" name="start_time" required
+                            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('start_time') border-red-400 @enderror">
+                            <option value="">Pilih waktu</option>
+                            @foreach ($timeOptions as $time)
+                                <option value="{{ $time }}" @selected(old('start_time', $agendaRequest ? substr($agendaRequest->start_time, 0, 5) : '') === $time)>{{ $time }}</option>
+                            @endforeach
+                        </select>
                         @error('start_time') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="end_time" class="mb-2 block text-sm font-medium text-slate-700">
                             Waktu Selesai <span class="text-red-500">*</span>
                         </label>
-                        <input type="time" id="end_time" name="end_time"
-                            value="{{ old('end_time', $agendaRequest ? substr($agendaRequest->end_time, 0, 5) : '') }}" required
-                            class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('end_time') border-red-400 @enderror">
+                        <select id="end_time" name="end_time" required
+                            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 @error('end_time') border-red-400 @enderror">
+                            <option value="">Pilih waktu</option>
+                            @foreach ($timeOptions as $time)
+                                <option value="{{ $time }}" @selected(old('end_time', $agendaRequest ? substr($agendaRequest->end_time, 0, 5) : '') === $time)>{{ $time }}</option>
+                            @endforeach
+                        </select>
                         @error('end_time') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
+                <p class="mt-1.5 text-xs text-slate-500">Waktu menggunakan format 24 jam dan tersedia dari pukul 07:00 sampai 20:00.</p>
             </div>
 
             <div>
