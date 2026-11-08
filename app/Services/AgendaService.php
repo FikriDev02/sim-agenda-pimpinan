@@ -261,12 +261,15 @@ class AgendaService
 
             $this->repository->updateAgenda($agenda, $data + ['managed_by' => $actor->id]);
             $this->repository->syncAgendaRequest($agenda, $data);
+            $notes = $actor->hasRole('staff_pimpinan') && str_contains($changedFields, 'waktu')
+                ? 'Waktu agenda diperbarui staf.'
+                : 'Data agenda diperbarui'.($changedFields ? ": {$changedFields}." : '.');
             $this->recordStatus(
                 $agenda->request,
                 $actor,
                 $agenda->execution_status,
                 $agenda->execution_status,
-                'Data agenda diperbarui'.($changedFields ? ": {$changedFields}." : '.'),
+                $notes,
                 $agenda->id
             );
         });

@@ -146,7 +146,7 @@
                         @error('end_time') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
-                <p class="mt-1.5 text-xs text-slate-500">Waktu menggunakan format 24 jam dan tersedia dari pukul 07:00 sampai 20:00.</p>
+                <p class="text-xs text-slate-500">Waktu menggunakan format 24 jam dan tersedia dari pukul 07:00 sampai 20:00.</p>
             </div>
 
             <div>
