@@ -41,15 +41,19 @@ class AgendaController extends Controller
 
     public function history(Request $request): View
     {
+        $filters = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+
         return view('superadmin.agendas.history', [
-            'riwayatList' => $this->agendaService->agendaHistory($request->user()),
+            'riwayatList' => $this->agendaService->agendaHistory($request->user(), $filters['month'] ?? null),
         ]);
     }
 
-    public function printHistory(): View
+    public function printHistory(Request $request): View
     {
+        $filters = $request->validate(['month' => ['nullable', 'date_format:Y-m']]);
+
         return view('superadmin.agendas.print-history', [
-            'riwayatList' => $this->agendaService->agendaReport(),
+            'riwayatList' => $this->agendaService->agendaReport($filters['month'] ?? null),
         ]);
     }
 

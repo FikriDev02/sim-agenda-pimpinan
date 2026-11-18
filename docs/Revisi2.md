@@ -6,4 +6,4 @@
 
 4. untuk dibagian header cetak pdf (hapus Dicetak pada 12 November 2026, 10:32 WITA), untuk tulisan Universitas Muhammadiyah Kendari itu UPERCASE (SUDAH)
 
-5. untuk dibagian Riwayat & Arsip Agenda perlu ada menu filter Riwayat rekapan agenda yang sudah selesai Perbulan
+5. untuk dibagian Riwayat & Arsip Agenda perlu ada menu filter Riwayat rekapan agenda yang sudah selesai Perbulan (SUDAH)

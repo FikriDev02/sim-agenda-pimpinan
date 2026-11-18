@@ -8,6 +8,7 @@ use App\Models\AgendaStatusHistory;
 use App\Models\MeetingType;
 use App\Models\Location;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AgendaRepository
@@ -69,27 +70,35 @@ class AgendaRepository
             ->get();
     }
 
-    public function agendaHistory(?int $applicantId = null)
+    public function agendaHistory(?int $applicantId = null, ?string $month = null)
     {
-        return Agenda::with('request')
-            ->whereIn('execution_status', ['selesai', 'dibatalkan'])
-            ->when($applicantId, fn (Builder $q) => $q->whereHas(
-                'request',
-                fn (Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
-            ))
+        return $this->historyQuery($month, $applicantId)
             ->orderByDesc('agenda_date')
             ->orderBy('start_time')
             ->paginate(10)
             ->withQueryString();
     }
 
-    public function agendaReport()
+    public function agendaReport(?string $month = null)
     {
-        return Agenda::with('request')
-            ->whereIn('execution_status', ['selesai', 'dibatalkan'])
+        return $this->historyQuery($month)
             ->orderByDesc('agenda_date')
             ->orderBy('start_time')
             ->get();
+    }
+
+    private function historyQuery(?string $month, ?int $applicantId = null): Builder
+    {
+        return Agenda::with('request')
+            ->whereIn('execution_status', ['selesai', 'dibatalkan'])
+            ->when($month, function (Builder $query) use ($month) {
+                $start = Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth();
+                $query->whereBetween('agenda_date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()]);
+            })
+            ->when($applicantId, fn (Builder $query) => $query->whereHas(
+                'request',
+                fn (Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
+            ));
     }
 
     public function activeLeaders()
