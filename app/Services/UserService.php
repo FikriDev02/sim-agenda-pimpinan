@@ -95,6 +95,12 @@ class UserService
             ]);
         }
 
+        if ($this->userRepository->hasAgendaRequests($user)) {
+            throw ValidationException::withMessages([
+                'user' => 'Pengguna tidak dapat dihapus karena masih terkait dengan permohonan agenda.',
+            ]);
+        }
+
         // Melindungi Superadmin terakhir.
         if (
             $this->userRepository->isSuperadmin($user) &&

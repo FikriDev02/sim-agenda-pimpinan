@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -135,16 +136,19 @@ class UserController extends Controller
      * Menghapus pengguna.
      */
     public function destroy(User $user): RedirectResponse
-{
-    $this->userService->deleteUser(
-        $user,
-        Auth::user()
-    );
+    {
+        try {
+            $this->userService->deleteUser($user, Auth::user());
+        } catch (ValidationException $exception) {
+            return redirect()
+                ->route('users.index')
+                ->with('error', $exception->errors()['user'][0] ?? 'Pengguna tidak dapat dihapus.');
+        }
 
-    return redirect()
-        ->route('users.index')
-        ->with('success', 'Pengguna berhasil dihapus.');
-}
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'Pengguna berhasil dihapus.');
+    }
 
     /** Mengaktifkan atau menonaktifkan akun pengguna. */
     public function toggleStatus(User $user): RedirectResponse

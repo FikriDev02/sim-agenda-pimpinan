@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\AgendaRequest;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,6 +79,13 @@ class UserRepository
     public function delete(User $user): bool
     {
         return $user->delete();
+    }
+
+    public function hasAgendaRequests(User $user): bool
+    {
+        return AgendaRequest::where('user_id', $user->id)
+            ->orWhere('leader_id', $user->id)
+            ->exists();
     }
 
     /**
