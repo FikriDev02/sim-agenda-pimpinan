@@ -16,8 +16,7 @@
             </div>
             <div class="text-center">
                 <h1 class="text-lg font-bold">LAPORAN AGENDA MASUK</h1>
-                <h1 class="text-lg font-bold">Universitas Muhammadiyah Kendari</h1>
-                <h1 class="text-lg font-bold">Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WITA</h1>
+                <h1 class="text-lg font-bold">UNIVERSITAS MUHAMMADIYAH KENDARI</h1>
             </div>
             <div class="flex justify-start sm:justify-end">
                 <button type="button" onclick="window.print()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground print:hidden">
@@ -31,6 +30,7 @@
                 <tr class="border-y border-slate-300 bg-slate-50 text-slate-600">
                     <th class="w-10 px-3 py-2 text-center font-semibold">No</th>
                     <th class="px-3 py-2 font-semibold">Pemohon</th>
+                    <th class="px-3 py-2 font-semibold">Instansi/Lembaga</th>
                     <th class="px-3 py-2 font-semibold">Pimpinan Tujuan</th>
                     <th class="px-3 py-2 font-semibold">Agenda</th>
                     <th class="px-3 py-2 font-semibold">Tanggal & Waktu</th>
@@ -41,6 +41,7 @@
                     <tr class="border-b border-slate-200">
                         <td class="px-3 py-3 text-center">{{ $loop->iteration }}</td>
                         <td class="px-3 py-3">{{ $request->applicant->name }}</td>
+                        <td class="px-3 py-3">{{ $request->institution ?: '-' }}</td>
                         <td class="px-3 py-3">{{ $request->leader->name }}</td>
                         <td class="px-3 py-3 font-semibold">{{ $request->title }}</td>
                         <td class="whitespace-nowrap px-3 py-3">
@@ -50,7 +51,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-3 py-8 text-center text-slate-500">Belum ada agenda masuk.</td>
+                        <td colspan="6" class="px-3 py-8 text-center text-slate-500">Belum ada agenda masuk.</td>
                     </tr>
                 @endforelse
             </tbody>

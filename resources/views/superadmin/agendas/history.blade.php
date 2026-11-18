@@ -49,6 +49,10 @@
                         </th>
 
                         <th class="px-5 py-3 font-semibold">
+                            Instansi/Lembaga
+                        </th>
+
+                        <th class="px-5 py-3 font-semibold">
                             Lokasi
                         </th>
 
@@ -80,6 +84,10 @@
                             </td>
 
                             <td class="px-5 py-4 text-slate-600">
+                                {{ $agenda->request?->institution ?: '-' }}
+                            </td>
+
+                            <td class="px-5 py-4 text-slate-600">
                                 {{ $agenda->location }}
                             </td>
 
@@ -95,7 +103,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-12 text-center">
+                            <td colspan="6" class="px-5 py-12 text-center">
                                 <div class="flex flex-col items-center gap-3">
                                     <div class="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                                         <i data-lucide="archive" class="size-6"></i>

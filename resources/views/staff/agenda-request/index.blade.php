@@ -68,7 +68,7 @@
                 <thead class="border-y border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                     <tr>
                         @if ($isInbox)
-                            <th class="px-5 py-3 font-semibold">Pemohon</th>
+                            <th class="px-5 py-3 font-semibold">Instansi/Lembaga</th>
                             <th class="px-5 py-3 font-semibold">Pimpinan Tujuan</th>
                             <th class="px-5 py-3 font-semibold">Agenda</th>
                         @else
@@ -86,7 +86,7 @@
                         @php([$statusLabel, $statusClass] = $statusMeta[$item->status])
                         <tr class="transition hover:bg-slate-50/70">
                             @if ($isInbox)
-                                <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->applicant->name }}</td>
+                                <td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $item->institution ?: '-' }}</td>
                                 <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-700">{{ $item->leader->name }}</td>
                                 <td class="px-5 py-4"><p class="font-semibold text-slate-800">{{ $item->title }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $item->meetingType->name }}</p></td>
                             @else

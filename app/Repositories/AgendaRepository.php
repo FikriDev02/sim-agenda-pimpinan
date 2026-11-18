@@ -71,7 +71,8 @@ class AgendaRepository
 
     public function agendaHistory(?int $applicantId = null)
     {
-        return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
+        return Agenda::with('request')
+            ->whereIn('execution_status', ['selesai', 'dibatalkan'])
             ->when($applicantId, fn (Builder $q) => $q->whereHas(
                 'request',
                 fn (Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
@@ -84,7 +85,8 @@ class AgendaRepository
 
     public function agendaReport()
     {
-        return Agenda::whereIn('execution_status', ['selesai', 'dibatalkan'])
+        return Agenda::with('request')
+            ->whereIn('execution_status', ['selesai', 'dibatalkan'])
             ->orderByDesc('agenda_date')
             ->orderBy('start_time')
             ->get();

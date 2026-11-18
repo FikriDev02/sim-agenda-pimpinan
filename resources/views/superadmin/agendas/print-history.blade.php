@@ -14,8 +14,7 @@
             </div>
             <div class="text-center">
                 <h1 class="text-lg font-bold">LAPORAN RIWAYAT & ARSIP AGENDA</h1>
-                <h1 class="text-lg font-bold">Universitas Muhammadiyah Kendari</h1>
-                <h1 class="text-lg font-bold">Dicetak pada {{ now()->translatedFormat('d F Y, H:i') }} WITA</h1>
+                <h1 class="text-lg font-bold">UNIVERSITAS MUHAMMDIYAH KENDARI</h1>
             </div>
             <div class="flex justify-start sm:justify-end">
                 <button type="button" onclick="window.print()" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground print:hidden">
@@ -30,6 +29,7 @@
                     <th class="w-10 px-3 py-2 text-center font-semibold">No</th>
                     <th class="px-3 py-2 font-semibold">Tanggal & Waktu</th>
                     <th class="px-3 py-2 font-semibold">Judul Agenda</th>
+                    <th class="px-3 py-2 font-semibold">Instansi/Lembaga</th>
                     <th class="px-3 py-2 font-semibold">Lokasi</th>
                     <th class="px-3 py-2 text-center font-semibold">Status</th>
                 </tr>
@@ -43,12 +43,13 @@
                             <span class="text-slate-500">{{ substr($agenda->start_time, 0, 5) }}–{{ substr($agenda->end_time, 0, 5) }} WITA</span>
                         </td>
                         <td class="px-3 py-3 font-semibold">{{ $agenda->title }}</td>
+                        <td class="px-3 py-3">{{ $agenda->request?->institution ?: '-' }}</td>
                         <td class="px-3 py-3">{{ $agenda->location }}</td>
                         <td class="px-3 py-3 text-center">{{ $agenda->execution_status === 'selesai' ? 'Selesai Terlaksana' : 'Dibatalkan' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-3 py-8 text-center text-slate-500">Belum ada arsip riwayat agenda kegiatan.</td>
+                        <td colspan="6" class="px-3 py-8 text-center text-slate-500">Belum ada arsip riwayat agenda kegiatan.</td>
                     </tr>
                 @endforelse
             </tbody>
