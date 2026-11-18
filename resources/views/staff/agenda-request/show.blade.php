@@ -31,6 +31,8 @@
         <div class="border-b border-slate-200 px-5 py-4 sm:px-6"><h3 class="text-sm font-semibold text-slate-900">Informasi Permohonan</h3></div>
         <dl class="grid gap-x-8 gap-y-5 p-5 text-sm sm:grid-cols-[10rem_1fr] sm:p-6">
             <dt class="font-medium text-slate-500">Judul Agenda</dt><dd class="font-semibold text-slate-800">{{ $agendaRequest->title }}</dd>
+            <dt class="font-medium text-slate-500">Nomor HP</dt><dd class="text-slate-700">{{ $agendaRequest->phone ?: '-' }}</dd>
+            <dt class="font-medium text-slate-500">Instansi/Lembaga</dt><dd class="text-slate-700">{{ $agendaRequest->institution ?: '-' }}</dd>
             <dt class="font-medium text-slate-500">Pimpinan Tujuan</dt><dd class="font-semibold text-slate-800">{{ $agendaRequest->leader->name }}</dd>
             <dt class="font-medium text-slate-500">Jenis Pertemuan</dt><dd class="text-slate-700">{{ $agendaRequest->meetingType->name }}</dd>
             <dt class="font-medium text-slate-500">Tujuan Agenda</dt><dd class="whitespace-pre-line text-slate-700">{{ $agendaRequest->purpose }}</dd>

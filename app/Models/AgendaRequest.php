@@ -11,6 +11,8 @@ class AgendaRequest extends Model
 {
     protected $fillable = [
         'user_id',
+        'phone',
+        'institution',
         'leader_id',
         'meeting_type_id',
         'location_id',

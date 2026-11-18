@@ -108,6 +108,8 @@ class AgendaRequestController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
+            'phone' => ['required', 'string', 'max:30'],
+            'institution' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:255'],
             'meeting_type_id' => ['required', 'exists:meeting_types,id'],
             'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],

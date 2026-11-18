@@ -40,6 +40,30 @@
         @enderror
         <div class="space-y-5 p-5 sm:p-6">
 
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="phone" class="mb-2 block text-sm font-medium text-slate-700">
+                        Nomor HP <span class="text-red-500">*</span>
+                    </label>
+                    <input type="tel" id="phone" name="phone"
+                        value="{{ old('phone', $agendaRequest?->phone) }}"
+                        placeholder="Contoh: 081234567890" required maxlength="30" autocomplete="tel"
+                        class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('phone') border-red-400 @enderror">
+                    @error('phone') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="institution" class="mb-2 block text-sm font-medium text-slate-700">
+                        Instansi/Lembaga <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="institution" name="institution"
+                        value="{{ old('institution', $agendaRequest?->institution) }}"
+                        placeholder="Masukkan nama instansi atau lembaga" required maxlength="255"
+                        class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/10 @error('institution') border-red-400 @enderror">
+                    @error('institution') <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
             <div>
                 <label for="title" class="mb-2 block text-sm font-medium text-slate-700">
                     Judul Agenda <span class="text-red-500">*</span>
