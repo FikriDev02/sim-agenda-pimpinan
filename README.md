@@ -1,59 +1,172 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Manajemen Agenda Pimpinan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Universitas Muhammadiyah Kendari**
 
-## About Laravel
+Sistem Informasi Manajemen Agenda Pimpinan merupakan aplikasi berbasis web yang mendukung proses pengajuan, verifikasi, persetujuan, penjadwalan, dan pengarsipan agenda pimpinan secara terpusat. Sistem ini dikembangkan untuk membantu pengelolaan agenda di lingkungan Universitas Muhammadiyah Kendari.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur dan hak akses
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Hak akses | Fitur utama |
+| --- | --- |
+| Super Admin | Pengelolaan akun pengguna, pencarian dan filter pengguna, perubahan data akun, serta pengaktifan dan penonaktifan akun. |
+| Staf Pimpinan | Verifikasi agenda masuk, pengelolaan jadwal dan riwayat agenda, serta data master pimpinan, jenis pertemuan, dan lokasi. |
+| Pimpinan | Persetujuan agenda, peninjauan jadwal pimpinan, serta riwayat agenda. |
+| Pemohon | Pendaftaran akun, pengajuan agenda, pemantauan status permohonan, serta riwayat agenda. |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Sistem juga menyediakan dashboard dan tampilan jadwal pimpinan.
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Komponen | Teknologi |
+| --- | --- |
+| Backend | Laravel 12, PHP (^8.2) |
+| Database | MySQL |
+| Antarmuka | Blade, Tailwind CSS 4, Lucide |
+| Build tool | Vite 7 |
+| Pengelolaan hak akses | Spatie Laravel Permission 6 |
+| Paket autentikasi | Laravel Sanctum 4 |
+| Pengelola dependensi | Composer dan NPM |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi lokal (Windows/Laragon)
 
-## Laravel Sponsors
+Panduan berikut ditujukan untuk instalasi baru di lingkungan lokal atau pengujian. Gunakan database terpisah dari database operasional universitas.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 1. Persyaratan
 
-### Premium Partners
+- Git.
+- PHP 8.2 atau versi PHP 8.x yang kompatibel dengan dependensi proyek, beserta ekstensi yang diperlukan Laravel dan driver `pdo_mysql`.
+- Composer 2.
+- Node.js versi kompatibel dengan Vite 7 (disarankan Node.js 22.12+ yang masih didukung) dan NPM.
+- MySQL serta Laragon atau lingkungan server lokal yang setara.
+- Akses yang diberikan pemilik repository GitHub.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 2. Clone repository
 
-## Contributing
+Buka terminal di direktori penyimpanan proyek (misalnya `C:\laragon\www`) dan jalankan:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+git clone --branch development https://github.com/FikriDev02/sim-agenda-pimpinan.git
+cd sim-agenda-pimpinan
+```
 
-## Code of Conduct
+Jika folder proyek telah tersedia, gunakan folder tersebut. Jangan melakukan clone ke dalam folder proyek yang sudah ada.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Instal dependensi PHP
 
-## Security Vulnerabilities
+```powershell
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Konfigurasi lingkungan dan database
 
-## License
+Untuk instalasi baru, buat file `.env` dari `.env.example`. Perintah berikut tidak menimpa `.env` jika file tersebut sudah ada.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Pastikan layanan MySQL aktif. Buat database baru yang kosong, misalnya `sim_agenda_pimpinan`, kemudian sesuaikan konfigurasi database pada file `.env` lokal:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sim_agenda_pimpinan
+DB_USERNAME=nama_pengguna_database
+DB_PASSWORD=password_database
+```
+
+Ganti nilai contoh dengan konfigurasi MySQL pada lingkungan masing-masing. Jangan gunakan akun database dengan hak akses berlebihan. Jangan mengirimkan atau menyimpan nilai kredensial aktual di repository.
+
+Untuk instalasi baru saja, buat kunci aplikasi apabila `APP_KEY` belum diatur:
+
+```powershell
+php artisan key:generate
+```
+
+Jangan membuat ulang `APP_KEY` pada instalasi yang sudah berjalan karena dapat memengaruhi data yang telah dienkripsi.
+
+### 5. Migrasi database
+
+Periksa terlebih dahulu apakah konfigurasi `.env` mengarah ke database baru yang sesuai. Kemudian jalankan:
+
+```powershell
+php artisan migrate
+```
+
+### 6. Inisialisasi data awal
+
+`DatabaseSeeder.php` mengatur pemanggilan seeder dengan urutan berikut:
+
+1. `RoleSeeder`
+2. `PermissionSeeder`
+3. `UserSeeder`
+4. `SuperadminSeeder`
+
+Sebelum menjalankan seeder, periksa isi `UserSeeder` dan `SuperadminSeeder` untuk memastikan akun dan data awal sesuai kebutuhan instalasi. Pada database baru untuk pengujian, setelah pemeriksaan tersebut, jalankan:
+
+```powershell
+php artisan db:seed
+```
+
+Kredensial administrator awal harus disediakan melalui saluran yang aman, bukan dicantumkan di README. Jika terdapat kredensial bawaan atau akun demonstrasi, ganti atau nonaktifkan sebelum penggunaan operasional. Jangan menjalankan ulang seeder akun pada database operasional tanpa pemeriksaan dampaknya.
+
+### 7. Instal dan build aset frontend
+
+```powershell
+npm ci
+npm run build
+```
+
+### 8. Jalankan aplikasi
+
+Untuk pengujian lokal:
+
+```powershell
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000` melalui browser, atau gunakan alamat yang ditampilkan terminal.
+
+## Struktur direktori utama
+
+| Direktori/file | Keterangan |
+| --- | --- |
+| `app/` | Logika aplikasi, controller, service, repository, dan model. |
+| `config/` | Konfigurasi aplikasi. |
+| `database/migrations/` | Definisi perubahan struktur database. |
+| `database/seeders/` | Inisialisasi role, permission, dan data pengguna. |
+| `resources/views/` | Template antarmuka Blade. |
+| `routes/` | Definisi rute aplikasi. |
+| `public/` | Titik masuk aplikasi dan aset publik. |
+| `tests/` | Berkas pengujian otomatis. |
+| `.env.example` | Contoh konfigurasi lingkungan tanpa kredensial aktual. |
+
+## Catatan pemasangan di server rektorat
+
+Pemasangan server operasional perlu disesuaikan oleh pengelola teknis dengan konfigurasi infrastruktur universitas. Sebelum digunakan:
+
+- Tetapkan document root web server ke direktori `public/`, bukan ke root repository.
+- Gunakan HTTPS, `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` yang sesuai dengan domain resmi.
+- Konfigurasi MySQL dengan akun terbatas dan password yang kuat; simpan kredensial di lingkungan server yang aman.
+- Pastikan proses web server dapat menulis ke direktori `storage/` dan `bootstrap/cache/` sesuai kebutuhan, tanpa memberikan izin tulis berlebihan.
+- Periksa akun awal serta isi dan riwayat repository agar tidak ada kredensial, data pribadi, atau berkas internal yang tidak semestinya dibagikan.
+- Lakukan uji instalasi dan fungsi terlebih dahulu pada lingkungan pengujian. Cadangkan database sebelum menjalankan migration pada instalasi yang sudah berisi data.
+- Konfigurasi proses queue dan tugas terjadwal jika digunakan oleh sistem; konfirmasikan kebutuhannya pada konfigurasi aplikasi.
+- Jangan gunakan `php artisan serve` sebagai web server produksi.
+
+Repository berisi source code dan definisi struktur database, bukan salinan database operasional. Pemindahan data yang sudah ada harus dilakukan secara terpisah oleh pihak yang berwenang melalui prosedur pencadangan dan pemulihan database.
+
+## Pengelolaan repository
+
+- Repository: [FikriDev02/sim-agenda-pimpinan](https://github.com/FikriDev02/sim-agenda-pimpinan)
+- Branch pengembangan: `development`
+- Akses repository diberikan kepada pihak yang berwenang.
+- Riwayat commit mencatat perubahan dan kontribusi pengembangan proyek.
+
+## Dokumentasi teknis
+
+- [Laravel 12 — Instalasi](https://laravel.com/docs/12.x/installation)
+- [Laravel 12 — Database seeding](https://laravel.com/docs/12.x/seeding)
+- [Laravel 12 — Deployment](https://laravel.com/docs/12.x/deployment)
+- [Vite 7 — Persyaratan Node.js](https://vite.dev/blog/announcing-vite7)
