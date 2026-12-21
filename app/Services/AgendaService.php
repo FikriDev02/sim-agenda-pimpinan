@@ -105,7 +105,8 @@ class AgendaService
     {
         $this->validateSchedule($data);
 
-        $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
+        $data['location_id'] = null;
+        $data['location'] = null;
         $this->ensureNoScheduledConflict($data);
 
         return DB::transaction(function () use ($user, $data) {
@@ -129,20 +130,25 @@ class AgendaService
     public function updateRequest(AgendaRequest $request, User $user, array $data): void
     {
         if ((! $user->hasRole('superadmin') && $request->user_id !== $user->id)
-            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
+            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)
+        ) {
             throw ValidationException::withMessages(['agenda' => 'Permohonan ini tidak dapat diubah.']);
         }
 
         $this->validateSchedule($data);
 
-        $data['location'] = $this->repository->activeLocation($data['location_id'])->name;
+        $data['location_id'] = null;
+        $data['location'] = null;
         $this->ensureNoScheduledConflict($data, $request->id);
 
         DB::transaction(function () use ($request, $user, $data) {
             $oldStatus = $request->status;
             $this->repository->updateRequest($request, $data + [
-                'status' => 'menunggu_verifikasi_staff', 'staff_reviewed_at' => null,
-                'leader_decided_at' => null, 'rejection_reason' => null, 'rejected_by' => null,
+                'status' => 'menunggu_verifikasi_staff',
+                'staff_reviewed_at' => null,
+                'leader_decided_at' => null,
+                'rejection_reason' => null,
+                'rejected_by' => null,
             ]);
             $this->recordStatus(
                 $request,
@@ -157,20 +163,44 @@ class AgendaService
     public function deleteRequest(AgendaRequest $request, User $user): void
     {
         if ((! $user->hasRole('superadmin') && $request->user_id !== $user->id)
-            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)) {
+            || ! in_array($request->status, ['menunggu_verifikasi_staff', 'menunggu_persetujuan_pimpinan'], true)
+        ) {
             throw ValidationException::withMessages(['agenda' => 'Permohonan ini tidak dapat dihapus.']);
         }
 
         $this->repository->deleteRequest($request);
     }
 
-    public function forward(AgendaRequest $request, User $actor): void
-    {
-        DB::transaction(function () use ($request, $actor) {
+    public function forward(
+        AgendaRequest $request,
+        User $actor,
+        int $locationId
+    ): void {
+        DB::transaction(function () use ($request, $actor, $locationId) {
+
             $locked = $this->repository->lockRequest($request->id);
+
             $this->ensureStatus($locked, 'menunggu_verifikasi_staff');
+
+            // Mengambil lokasi aktif dari Master Lokasi
+            $location = $this->repository->activeLocation($locationId);
+
+            // Menentukan lokasi sebelum pemeriksaan benturan
+            $locked->location_id = $location->id;
+            $locked->location = $location->name;
+
+            // Memeriksa benturan jadwal pimpinan dan lokasi
             $this->ensureNoConflict($locked);
-            $this->repository->updateRequest($locked, ['status' => 'menunggu_persetujuan_pimpinan', 'staff_reviewed_at' => now()]);
+
+            // Menyimpan lokasi dan memperbarui status permohonan
+            $this->repository->updateRequest($locked, [
+                'location_id' => $location->id,
+                'location' => $location->name,
+                'status' => 'menunggu_persetujuan_pimpinan',
+                'staff_reviewed_at' => now(),
+            ]);
+
+            // Mencatat riwayat perubahan status
             $this->recordStatus(
                 $locked,
                 $actor,
@@ -186,15 +216,18 @@ class AgendaService
         DB::transaction(function () use ($request, $actor, $reason, $expectedStatus) {
             $locked = $this->repository->lockRequest($request->id);
             $this->ensureStatus($locked, $expectedStatus);
-            if ($expectedStatus === 'menunggu_persetujuan_pimpinan'
+            if (
+                $expectedStatus === 'menunggu_persetujuan_pimpinan'
                 && ! $actor->hasRole('superadmin')
-                && $locked->leader_id !== $actor->id) {
+                && $locked->leader_id !== $actor->id
+            ) {
                 throw ValidationException::withMessages(['agenda' => 'Permohonan ini bukan ditujukan kepada Anda.']);
             }
 
             $this->repository->updateRequest($locked, [
                 'status' => $expectedStatus === 'menunggu_verifikasi_staff' ? 'ditolak_staff' : 'ditolak_pimpinan',
-                'rejection_reason' => $reason, 'rejected_by' => $actor->id,
+                'rejection_reason' => $reason,
+                'rejected_by' => $actor->id,
                 ($expectedStatus === 'menunggu_verifikasi_staff' ? 'staff_reviewed_at' : 'leader_decided_at') => now(),
             ]);
             $newStatus = $expectedStatus === 'menunggu_verifikasi_staff'
@@ -219,10 +252,15 @@ class AgendaService
             }
             $this->repository->updateRequest($locked, ['status' => 'disetujui', 'leader_decided_at' => now()]);
             $agenda = $this->repository->createAgenda([
-                'agenda_request_id' => $locked->id, 'leader_id' => $locked->leader_id,
-                'title' => $locked->title, 'location' => $locked->location,
-                'agenda_date' => $locked->agenda_date, 'start_time' => $locked->start_time,
-                'end_time' => $locked->end_time, 'execution_status' => 'terjadwal', 'managed_by' => $actor->id,
+                'agenda_request_id' => $locked->id,
+                'leader_id' => $locked->leader_id,
+                'title' => $locked->title,
+                'location' => $locked->location,
+                'agenda_date' => $locked->agenda_date,
+                'start_time' => $locked->start_time,
+                'end_time' => $locked->end_time,
+                'execution_status' => 'terjadwal',
+                'managed_by' => $actor->id,
             ]);
             $this->recordStatus(
                 $locked,
@@ -238,25 +276,77 @@ class AgendaService
     public function updateAgenda(Agenda $agenda, array $data, User $actor): void
     {
         if ($agenda->execution_status !== 'terjadwal') {
-            throw ValidationException::withMessages(['agenda' => 'Hanya agenda terjadwal yang dapat diubah.']);
+            throw ValidationException::withMessages([
+                'agenda' => 'Hanya agenda terjadwal yang dapat diubah.',
+            ]);
         }
+
         $this->validateSchedule($data);
-        if ($this->repository->locationConflict($data['location'], $data['agenda_date'], $data['start_time'], $data['end_time'], $agenda->id)) {
-            throw ValidationException::withMessages(['location' => 'Lokasi sudah digunakan pada waktu tersebut.']);
+
+        // Mengambil lokasi aktif dari Master Lokasi
+        $location = $this->repository->activeLocation(
+            (int) $data['location_id']
+        );
+
+        // Menyimpan nama lokasi berdasarkan data master
+        $data['location'] = $location->name;
+
+        // Tabel agendas tidak memiliki kolom location_id
+        unset($data['location_id']);
+
+        // Memeriksa benturan penggunaan lokasi
+        if ($this->repository->locationConflict(
+            $data['location'],
+            $data['agenda_date'],
+            $data['start_time'],
+            $data['end_time'],
+            $agenda->id
+        )) {
+            throw ValidationException::withMessages([
+                'location_id' => 'Lokasi sudah digunakan pada waktu tersebut.',
+            ]);
         }
-        if ($this->repository->requestConflict($agenda->leader_id, $data['agenda_date'], $data['start_time'], $data['end_time'], $agenda->agenda_request_id)) {
-            throw ValidationException::withMessages(['agenda_date' => 'Jadwal pimpinan bertabrakan dengan agenda lain.']);
+
+        // Memeriksa benturan jadwal pimpinan
+        if ($this->repository->requestConflict(
+            $agenda->leader_id,
+            $data['agenda_date'],
+            $data['start_time'],
+            $data['end_time'],
+            $agenda->agenda_request_id
+        )) {
+            throw ValidationException::withMessages([
+                'agenda_date' => 'Jadwal pimpinan bertabrakan dengan agenda lain.',
+            ]);
         }
-        DB::transaction(function () use ($agenda, $data, $actor) {
-            $changedFields = collect(['title', 'location', 'agenda_date', 'start_time', 'end_time'])
+
+        DB::transaction(function () use ($agenda, $data, $actor, $location) {
+
+            // Mengidentifikasi informasi yang berubah
+            $changedFields = collect([
+                'title',
+                'location',
+                'agenda_date',
+                'start_time',
+                'end_time'
+            ])
                 ->filter(function (string $field) use ($agenda, $data) {
-                    $currentValue = $field === 'agenda_date'
-                        ? $agenda->agenda_date->format('Y-m-d')
-                        : (string) $agenda->{$field};
+
+                    $currentValue = match ($field) {
+                        'agenda_date' => $agenda->agenda_date->format('Y-m-d'),
+
+                        'start_time', 'end_time' => substr(
+                            (string) $agenda->{$field},
+                            0,
+                            5
+                        ),
+
+                        default => (string) $agenda->{$field},
+                    };
 
                     return $currentValue !== (string) $data[$field];
                 })
-                ->map(fn (string $field) => match ($field) {
+                ->map(fn(string $field) => match ($field) {
                     'agenda_date' => 'tanggal',
                     'start_time', 'end_time' => 'waktu',
                     default => $field === 'title' ? 'judul' : 'lokasi',
@@ -264,11 +354,30 @@ class AgendaService
                 ->unique()
                 ->implode(', ');
 
-            $this->repository->updateAgenda($agenda, $data + ['managed_by' => $actor->id]);
-            $this->repository->syncAgendaRequest($agenda, $data);
-            $notes = $actor->hasRole('staff_pimpinan') && str_contains($changedFields, 'waktu')
+            // Memperbarui agenda terjadwal
+            $this->repository->updateAgenda(
+                $agenda,
+                $data + [
+                    'managed_by' => $actor->id,
+                ]
+            );
+
+            // Menyinkronkan data permohonan
+            $this->repository->syncAgendaRequest(
+                $agenda,
+                $data + [
+                    'location_id' => $location->id,
+                ]
+            );
+
+            // Menentukan catatan perubahan agenda
+            $notes = $actor->hasRole('staff_pimpinan')
+                && $changedFields === 'waktu'
                 ? 'Waktu agenda diperbarui staf.'
-                : 'Data agenda diperbarui'.($changedFields ? ": {$changedFields}." : '.');
+                : 'Data agenda diperbarui'
+                . ($changedFields ? ": {$changedFields}." : '.');
+
+            // Mencatat riwayat perubahan
             $this->recordStatus(
                 $agenda->request,
                 $actor,
@@ -288,7 +397,8 @@ class AgendaService
         DB::transaction(function () use ($agenda, $status, $actor) {
             $oldStatus = $agenda->execution_status;
             $this->repository->updateAgenda($agenda, [
-                'execution_status' => $status, 'completed_at' => $status === 'selesai' ? now() : null,
+                'execution_status' => $status,
+                'completed_at' => $status === 'selesai' ? now() : null,
                 'managed_by' => $actor->id,
             ]);
             $this->recordStatus(
@@ -340,9 +450,16 @@ class AgendaService
 
     private function ensureNoConflict(AgendaRequest $request): void
     {
+        if (blank($request->location)) {
+            throw ValidationException::withMessages([
+                'agenda' => 'Lokasi pertemuan harus ditentukan terlebih dahulu.',
+            ]);
+        }
+
         if ($this->repository->requestConflict($request->leader_id, $request->agenda_date->format('Y-m-d'), $request->start_time, $request->end_time, $request->id)) {
             throw ValidationException::withMessages(['agenda' => 'Jadwal pimpinan bertabrakan dengan agenda lain.']);
         }
+
         if ($this->repository->locationConflict($request->location, $request->agenda_date->format('Y-m-d'), $request->start_time, $request->end_time)) {
             throw ValidationException::withMessages(['agenda' => 'Lokasi telah digunakan pada waktu tersebut.']);
         }

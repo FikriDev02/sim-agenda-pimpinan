@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Dashboard Superadmin')
@@ -14,16 +13,16 @@
             </h1>
 
             <p class="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">
-                Pantau aktivitas sistem, permohonan agenda pimpinan, serta kelola akun pengguna Universitas Muhammadiyah Kendari.
+                Pantau aktivitas sistem, permohonan agenda pimpinan, serta kelola akun pengguna Universitas Muhammadiyah
+                Kendari.
             </p>
         </div>
 
         <div class="flex items-center gap-2 text-sm text-slate-500">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="1.8"
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                 class="size-4">
-                <rect x="3" y="4" width="18" height="17" rx="2"/>
-                <path d="M16 2v4M8 2v4M3 10h18"/>
+                <rect x="3" y="4" width="18" height="17" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
             {{ now()->translatedFormat('l, d F Y') }}
         </div>
@@ -153,7 +152,7 @@
                 <thead class="border-b border-slate-100 bg-slate-50">
                     <tr class="text-xs font-semibold text-slate-500">
                         <th class="whitespace-nowrap px-5 py-3 text-center">No</th>
-                        <th class="whitespace-nowrap px-5 py-3">Nama Pemohon</th>
+                        <th class="whitespace-nowrap px-5 py-3">Instansi/Lembaga</th>
                         <th class="whitespace-nowrap px-5 py-3">Pimpinan Tujuan</th>
                         <th class="whitespace-nowrap px-5 py-3">Tanggal</th>
                         <th class="whitespace-nowrap px-5 py-3 text-center">Status</th>
@@ -171,7 +170,7 @@
 
                             <td class="whitespace-nowrap px-5 py-4">
                                 <p class="font-semibold text-slate-800">
-                                    {{ $item->applicant?->name ?? '-' }}
+                                    {{ $item->institution ?: '-' }}
                                 </p>
                             </td>
 
@@ -181,9 +180,7 @@
 
                             <td class="whitespace-nowrap px-5 py-4">
                                 <p class="font-medium text-slate-700">
-                                    {{ $item->agenda_date
-                                        ? \Carbon\Carbon::parse($item->agenda_date)->translatedFormat('d M Y')
-                                        : '-' }}
+                                    {{ $item->agenda_date ? \Carbon\Carbon::parse($item->agenda_date)->translatedFormat('d M Y') : '-' }}
                                 </p>
 
                                 <p class="mt-1 text-xs text-slate-500">
@@ -196,59 +193,62 @@
 
                             <td class="whitespace-nowrap px-5 py-4 text-center">
                                 @switch($item->status)
-
                                     @case('menunggu_verifikasi_staff')
-                                        <span class="inline-flex rounded-md bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                        <span
+                                            class="inline-flex rounded-md bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
                                             Menunggu Verifikasi
                                         </span>
-                                        @break
+                                    @break
 
                                     @case('menunggu_persetujuan_pimpinan')
-                                        <span class="inline-flex rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800">
+                                        <span
+                                            class="inline-flex rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800">
                                             Diteruskan
                                         </span>
-                                        @break
+                                    @break
 
                                     @case('disetujui')
-                                        <span class="inline-flex rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                                        <span
+                                            class="inline-flex rounded-md bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                                             Disetujui
                                         </span>
-                                        @break
+                                    @break
 
                                     @case('ditolak_staff')
                                     @case('ditolak_pimpinan')
-                                        <span class="inline-flex rounded-md bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800">
+                                        <span
+                                            class="inline-flex rounded-md bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800">
                                             Ditolak
                                         </span>
-                                        @break
+                                    @break
 
                                     @default
-                                        <span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                                        <span
+                                            class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
                                             {{ $item->status }}
                                         </span>
-
                                 @endswitch
                             </td>
 
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-5 py-12 text-center">
-                                <p class="text-sm font-medium text-slate-700">
-                                    Belum ada permohonan agenda
-                                </p>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-5 py-12 text-center">
+                                    <p class="text-sm font-medium text-slate-700">
+                                        Belum ada permohonan agenda
+                                    </p>
 
-                                <p class="mt-1 text-xs text-slate-500">
-                                    Permohonan yang masuk akan ditampilkan di sini.
-                                </p>
-                            </td>
-                        </tr>
-                    @endforelse
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Permohonan yang masuk akan ditampilkan di sini.
+                                    </p>
+                                </td>
+                            </tr>
+                        @endforelse
 
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-    </div>
+        </div>
 
-@endsection
+    @endsection

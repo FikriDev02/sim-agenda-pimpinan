@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use App\Services\AgendaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AgendaController extends Controller
@@ -28,7 +29,12 @@ class AgendaController extends Controller
 
     public function show(Request $request, Agenda $agenda): View
     {
-        $agenda->load(['leader', 'request.applicant', 'request.meetingType']);
+        $agenda->load([
+            'leader',
+            'request.applicant',
+            'request.meetingType'
+        ]);
+
         abort_if(
             $request->user()->can('agenda_requests.approval.view')
                 && ! $request->user()->can('agendas.edit')
@@ -36,7 +42,14 @@ class AgendaController extends Controller
             403
         );
 
-        return view($this->agendaView($request, 'show'), compact('agenda'));
+        return view($this->agendaView($request, 'show'), [
+            'agenda' => $agenda,
+
+            'locations' => $request->user()->can('agendas.edit')
+                && $agenda->execution_status === 'terjadwal'
+                ? $this->agendaService->locations()
+                : collect(),
+        ]);
     }
 
     public function history(Request $request): View
@@ -61,12 +74,23 @@ class AgendaController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'location' => ['required', 'string', 'max:255'],
+
+            'location_id' => [
+                'required',
+                'integer',
+                Rule::exists('locations', 'id')->where('is_active', true),
+            ],
+
             'agenda_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i', 'after_or_equal:07:00', 'before_or_equal:20:00'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time', 'before_or_equal:20:00'],
         ]);
-        $this->agendaService->updateAgenda($agenda, $data, $request->user());
+
+        $this->agendaService->updateAgenda(
+            $agenda,
+            $data,
+            $request->user()
+        );
 
         return back()->with('success', 'Agenda berhasil diperbarui.');
     }

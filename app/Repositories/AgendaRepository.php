@@ -16,18 +16,29 @@ class AgendaRepository
     public function requests(array $filters = [], ?int $applicantId = null, ?int $leaderId = null)
     {
         return AgendaRequest::with(['applicant', 'leader', 'meetingType', 'agenda'])
-            ->when($applicantId, fn (Builder $q) => $q->where('user_id', $applicantId))
-            ->when($leaderId, fn (Builder $q) => $q->where('leader_id', $leaderId))
+            ->when($applicantId, fn(Builder $q) => $q->where('user_id', $applicantId))
+            ->when($leaderId, fn(Builder $q) => $q->where('leader_id', $leaderId))
             ->when($filters['status'] ?? null, function (Builder $q, $status) {
                 if (in_array($status, ['selesai', 'dibatalkan'], true)) {
-                    $q->whereHas('agenda', fn (Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
+                    $q->whereHas('agenda', fn(Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
                 } else {
                     $q->where('status', $status);
                 }
             })
             ->when($filters['search'] ?? null, function (Builder $q, $search) {
-                $q->where(fn (Builder $q) => $q->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('applicant', fn (Builder $u) => $u->where('name', 'like', "%{$search}%")));
+                $q->where(function (Builder $q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('institution', 'like', "%{$search}%");
+                });
+            })
+            ->when($filters['month'] ?? null, function (Builder $q, $month) {
+                $start = Carbon::createFromFormat('Y-m-d', $month . '-01')
+                    ->startOfMonth();
+
+                $q->whereBetween('agenda_date', [
+                    $start->toDateString(),
+                    $start->copy()->endOfMonth()->toDateString()
+                ]);
             })
             ->latest()->paginate(10)->withQueryString();
     }
@@ -37,14 +48,25 @@ class AgendaRepository
         return AgendaRequest::with(['applicant', 'leader'])
             ->when($filters['status'] ?? null, function (Builder $q, $status) {
                 if (in_array($status, ['selesai', 'dibatalkan'], true)) {
-                    $q->whereHas('agenda', fn (Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
+                    $q->whereHas('agenda', fn(Builder $agendaQuery) => $agendaQuery->where('execution_status', $status));
                 } else {
                     $q->where('status', $status);
                 }
             })
             ->when($filters['search'] ?? null, function (Builder $q, $search) {
-                $q->where(fn (Builder $q) => $q->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('applicant', fn (Builder $u) => $u->where('name', 'like', "%{$search}%")));
+                $q->where(function (Builder $q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('institution', 'like', "%{$search}%");
+                });
+            })
+            ->when($filters['month'] ?? null, function (Builder $q, $month) {
+                $start = Carbon::createFromFormat('Y-m-d', $month . '-01')
+                    ->startOfMonth();
+
+                $q->whereBetween('agenda_date', [
+                    $start->toDateString(),
+                    $start->copy()->endOfMonth()->toDateString()
+                ]);
             })
             ->orderBy('agenda_date')->orderBy('start_time')->get();
     }
@@ -52,11 +74,11 @@ class AgendaRepository
     public function agendas(array $filters = [], ?int $leaderId = null)
     {
         return Agenda::with(['leader', 'request.applicant', 'request.meetingType'])
-            ->when($leaderId, fn (Builder $q) => $q->where('leader_id', $leaderId))
-            ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('execution_status', $status))
-            ->when($filters['from'] ?? null, fn (Builder $q, $date) => $q->whereDate('agenda_date', '>=', $date))
-            ->when($filters['to'] ?? null, fn (Builder $q, $date) => $q->whereDate('agenda_date', '<=', $date))
-            ->when($filters['search'] ?? null, fn (Builder $q, $search) => $q->where('title', 'like', "%{$search}%"))
+            ->when($leaderId, fn(Builder $q) => $q->where('leader_id', $leaderId))
+            ->when($filters['status'] ?? null, fn(Builder $q, $status) => $q->where('execution_status', $status))
+            ->when($filters['from'] ?? null, fn(Builder $q, $date) => $q->whereDate('agenda_date', '>=', $date))
+            ->when($filters['to'] ?? null, fn(Builder $q, $date) => $q->whereDate('agenda_date', '<=', $date))
+            ->when($filters['search'] ?? null, fn(Builder $q, $search) => $q->where('title', 'like', "%{$search}%"))
             ->orderByDesc('agenda_date')->orderBy('start_time')->paginate(10)->withQueryString();
     }
 
@@ -92,12 +114,12 @@ class AgendaRepository
         return Agenda::with('request')
             ->whereIn('execution_status', ['selesai', 'dibatalkan'])
             ->when($month, function (Builder $query) use ($month) {
-                $start = Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth();
+                $start = Carbon::createFromFormat('Y-m-d', $month . '-01')->startOfMonth();
                 $query->whereBetween('agenda_date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()]);
             })
-            ->when($applicantId, fn (Builder $query) => $query->whereHas(
+            ->when($applicantId, fn(Builder $query) => $query->whereHas(
                 'request',
-                fn (Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
+                fn(Builder $requestQuery) => $requestQuery->where('user_id', $applicantId)
             ));
     }
 
@@ -110,7 +132,10 @@ class AgendaRepository
 
     public function activeMeetingTypes()
     {
-        return MeetingType::where('is_active', true)->orderBy('name')->get();
+        return MeetingType::where('is_active', true)
+            ->orderByRaw('CASE WHEN LOWER(TRIM(name)) = ? THEN 1 ELSE 0 END', ['lainnya'])
+            ->orderBy('name')
+            ->get();
     }
 
     public function activeLocations()
@@ -129,7 +154,7 @@ class AgendaRepository
     {
         return Agenda::where('execution_status', 'terjadwal')->whereDate('agenda_date', $date)
             ->where('leader_id', $leaderId)->where('start_time', '<', $end)->where('end_time', '>', $start)
-            ->when($exceptRequest, fn (Builder $q) => $q->where('agenda_request_id', '!=', $exceptRequest))->exists();
+            ->when($exceptRequest, fn(Builder $q) => $q->where('agenda_request_id', '!=', $exceptRequest))->exists();
     }
 
     public function locationConflict(string $location, string $date, string $start, string $end, ?int $exceptAgenda = null): bool
@@ -137,7 +162,7 @@ class AgendaRepository
         return Agenda::where('execution_status', 'terjadwal')->whereDate('agenda_date', $date)
             ->whereRaw('LOWER(location) = ?', [mb_strtolower($location)])
             ->where('start_time', '<', $end)->where('end_time', '>', $start)
-            ->when($exceptAgenda, fn (Builder $q) => $q->whereKeyNot($exceptAgenda))->exists();
+            ->when($exceptAgenda, fn(Builder $q) => $q->whereKeyNot($exceptAgenda))->exists();
     }
 
     public function lockRequest(int $id): AgendaRequest

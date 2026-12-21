@@ -13,20 +13,43 @@ class AgendaRequestController extends Controller
 {
     public function __construct(protected AgendaService $agendaService) {}
 
+
     public function index(Request $request): View
     {
+        $filters = $request->only(['search', 'status']);
+
+        if ($request->routeIs('agenda-requests.inbox')) {
+            $request->validate([
+                'month' => ['nullable', 'date_format:Y-m'],
+            ]);
+
+            $filters['month'] = $request->query('month');
+        }
+
         return view($this->indexView($request), [
-            'requests' => $this->agendaService->requests($request->only(['search', 'status']), $request->user()),
+            'requests' => $this->agendaService->requests(
+                $filters,
+                $request->user()
+            ),
             'isInbox' => $request->routeIs('agenda-requests.inbox'),
         ]);
     }
 
+
+
     public function printInbox(Request $request): View
     {
+        $request->validate([
+            'month' => ['nullable', 'date_format:Y-m'],
+        ]);
+
         return view('staff.agenda-request.print', [
-            'requests' => $this->agendaService->inboxReport($request->only(['search', 'status'])),
+            'requests' => $this->agendaService->inboxReport(
+                $request->only(['search', 'status', 'month'])
+            ),
         ]);
     }
+
 
     public function create(): View
     {
@@ -37,13 +60,23 @@ class AgendaRequestController extends Controller
     {
         $view = ($request->user()->hasRole('superadmin') && $request->routeIs('agenda-requests.show'))
             || ($request->user()->can('agenda_requests.own.view')
-            && ! $request->user()->can('agenda_requests.inbox.view')
-            && ! $request->user()->can('agenda_requests.approval.view'))
+                && ! $request->user()->can('agenda_requests.inbox.view')
+                && ! $request->user()->can('agenda_requests.approval.view'))
             ? 'pemohon.agenda-request.show'
             : 'staff.agenda-request.show';
 
+        $detail = $this->agendaService->requestDetail(
+            $agendaRequest,
+            $request->user()
+        );
+
         return view($view, [
-            'agendaRequest' => $this->agendaService->requestDetail($agendaRequest, $request->user()),
+            'agendaRequest' => $detail,
+            'locations' => $view === 'staff.agenda-request.show'
+                && $request->routeIs('agenda-requests.inbox.show')
+                && $detail->status === 'menunggu_verifikasi_staff'
+                ? $this->agendaService->locations()
+                : collect(),
         ]);
     }
 
@@ -77,7 +110,19 @@ class AgendaRequestController extends Controller
 
     public function forward(Request $request, AgendaRequest $agendaRequest): RedirectResponse
     {
-        $this->agendaService->forward($agendaRequest, $request->user());
+        $data = $request->validate([
+            'location_id' => [
+                'required',
+                'integer',
+                Rule::exists('locations', 'id')->where('is_active', true),
+            ],
+        ]);
+
+        $this->agendaService->forward(
+            $agendaRequest,
+            $request->user(),
+            (int) $data['location_id']
+        );
 
         return back()->with('success', 'Permohonan diteruskan kepada pimpinan.');
     }
@@ -108,11 +153,12 @@ class AgendaRequestController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'regex:/^08[0-9]{8,11}$/'],
             'institution' => ['required', 'string', 'max:255'],
             'title' => ['required', 'string', 'max:255'],
             'meeting_type_id' => ['required', 'exists:meeting_types,id'],
-            'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
+            'location_id' => ['prohibited'],
+            'location' => ['prohibited'],
             'leader_id' => ['required', Rule::exists('master_pimpinans', 'user_id')],
             'description' => ['nullable', 'string', 'max:5000'],
             'purpose' => ['required', 'string', 'max:5000'],
@@ -128,16 +174,20 @@ class AgendaRequestController extends Controller
             'agendaRequest' => $agendaRequest,
             'leaders' => $this->agendaService->leaders(),
             'meetingTypes' => $this->agendaService->meetingTypes(),
-            'locations' => $this->agendaService->locations(),
         ];
     }
 
     private function indexView(Request $request): string
     {
-        if ($request->user()->hasRole('superadmin')
+        if ($request->routeIs('agenda-requests.inbox')) {
+            return 'staff.agenda-request.index';
+        }
+        if (
+            $request->user()->hasRole('superadmin')
             || ($request->user()->can('agenda_requests.own.view')
-            && ! $request->user()->can('agenda_requests.inbox.view')
-            && ! $request->user()->can('agenda_requests.approval.view'))) {
+                && ! $request->user()->can('agenda_requests.inbox.view')
+                && ! $request->user()->can('agenda_requests.approval.view'))
+        ) {
             return 'pemohon.agenda-request.index';
         }
 

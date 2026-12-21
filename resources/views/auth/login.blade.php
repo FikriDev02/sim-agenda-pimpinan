@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,18 +15,17 @@
 
 <body class="flex min-h-screen items-center justify-center bg-slate-50 p-5 text-slate-800 antialiased">
 
-    <main class="flex min-h-screen w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 md:min-h-0 md:flex-row">
+    <main
+        class="flex min-h-screen w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 md:min-h-0 md:flex-row">
 
         {{-- Panel Kiri: Branding --}}
-        <section class="relative flex w-full flex-col items-center justify-center bg-gradient-to-br from-primary-hover to-primary px-6 py-10 text-center text-white md:w-5/12 md:px-10 md:py-12">
+        <section
+            class="relative flex w-full flex-col items-center justify-center bg-gradient-to-br from-primary-hover to-primary px-6 py-10 text-center text-white md:w-5/12 md:px-10 md:py-12">
 
-            <div class="mb-4 flex w-full max-w-[310px] items-center justify-center rounded-xl border-4 border-white/30 bg-white">
-                <img
-                    src="{{ asset('images/logo-new.jpeg') }}"
-                    alt="Logo Universitas Muhammadiyah Kendari"
-                    class="size-full object-contain"
-                    onerror="handleLogoError(this)"
-                >
+            <div
+                class="mb-4 flex w-full max-w-[310px] items-center justify-center rounded-xl border-4 border-white/30 bg-white">
+                <img src="{{ asset('images/logo-new.jpeg') }}" alt="Logo Universitas Muhammadiyah Kendari"
+                    class="size-full object-contain" onerror="handleLogoError(this)">
             </div>
 
             <h1 class="text-lg font-extrabold uppercase leading-relaxed tracking-wide">
@@ -54,7 +53,8 @@
 
             {{-- Notifikasi Berhasil --}}
             @if (session('status'))
-                <div class="mb-4 rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                <div
+                    class="mb-4 rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
                     {{ session('status') }}
                 </div>
             @endif
@@ -67,76 +67,48 @@
             @endif
 
             {{-- Form Login --}}
-            <form
-                action="{{ route('login.store') }}"
-                method="POST"
-                class="space-y-5"
-            >
+            <form action="{{ route('login.store') }}" method="POST" class="space-y-5">
                 @csrf
 
                 {{-- Email --}}
                 <div class="space-y-2">
-                    <label
-                        for="email"
-                        class="block text-sm font-semibold text-slate-700"
-                    >
+                    <label for="email" class="block text-sm font-semibold text-slate-700">
                         Email
                     </label>
 
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        placeholder="nama@umkendari.ac.id"
-                        autocomplete="username"
-                        required
-                        autofocus
-                        class="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary"
-                    >
+                    <input type="email" id="email" name="email" value="{{ old('email') }}"
+                        placeholder="nama@umkendari.ac.id" autocomplete="username" required autofocus
+                        class="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary">
                 </div>
 
                 {{-- Password --}}
                 <div class="space-y-2">
-                    <label
-                        for="password"
-                        class="block text-sm font-semibold text-slate-700"
-                    >
+                    <label for="password" class="block text-sm font-semibold text-slate-700">
                         Password
                     </label>
 
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Masukkan password"
-                        autocomplete="current-password"
-                        required
-                        class="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary"
-                    >
+                    <input type="password" id="password" name="password" placeholder="Masukkan password"
+                        autocomplete="current-password" required
+                        class="h-11 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-primary">
                 </div>
 
                 {{-- Tombol Login --}}
-                <button
-                    type="submit"
-                    class="mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
+                <button type="submit"
+                    class="mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                     Masuk
                 </button>
 
             </form>
 
             <div class="mt-5 text-center">
-            <p class="text-sm text-slate-500">
-                Belum memiliki akun?
-                <a
-                    href="{{ route('register') }}"
-                    class="font-semibold text-primary transition-colors hover:text-primary-hover"
-                >
-                    Daftar sekarang
-                </a>
-            </p>
-        </div>
+                <p class="text-sm text-slate-500">
+                    Belum memiliki akun?
+                    <a href="{{ route('register') }}"
+                        class="font-semibold text-primary transition-colors hover:text-primary-hover">
+                        Daftar sekarang
+                    </a>
+                </p>
+            </div>
 
             {{-- Footer --}}
             <div class="mt-8 border-t border-slate-100 pt-5 text-center">
@@ -161,4 +133,5 @@
     </script>
 
 </body>
+
 </html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 
@@ -127,28 +126,24 @@
 
         $visibleNavigation = collect($navigation)
             ->map(function (array $group) use ($user) {
-                $group['items'] = collect($group['items'])
-                    ->filter(fn (array $item) => $user?->can($item['permission']) && Route::has($item['route']));
+                $group['items'] = collect($group['items'])->filter(
+                    fn(array $item) => $user?->can($item['permission']) && Route::has($item['route']),
+                );
 
                 return $group;
             })
-            ->filter(fn (array $group) => $group['items']->isNotEmpty());
+            ->filter(fn(array $group) => $group['items']->isNotEmpty());
     @endphp
 
     <div class="min-h-screen">
 
         {{-- Mobile Sidebar Overlay --}}
-        <div
-            id="sidebar-overlay"
-            class="fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden"
-            onclick="toggleSidebar()"
-        ></div>
+        <div id="sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden" onclick="toggleSidebar()">
+        </div>
 
         {{-- Sidebar --}}
-        <aside
-            id="sidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-red-800/20 bg-primary text-white shadow-xl shadow-red-950/10 transition-transform duration-300 lg:translate-x-0"
-        >
+        <aside id="sidebar"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-red-800/20 bg-primary text-white shadow-xl shadow-red-950/10 transition-transform duration-300 lg:translate-x-0">
 
             {{-- Brand --}}
             <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/15 px-4">
@@ -156,11 +151,8 @@
                 <div class="flex min-w-0 items-center gap-2">
 
                     <div class="flex size-12 shrink-0 items-center justify-center overflow-hidden p-1">
-                        <img
-                            src="{{ asset('images/logo-umk.png') }}"
-                            alt="Logo Universitas Muhammadiyah Kendari"
-                            class="size-full object-contain"
-                        >
+                        <img src="{{ asset('images/logo-umk.png') }}" alt="Logo Universitas Muhammadiyah Kendari"
+                            class="size-full object-contain">
                     </div>
 
                     <div class="min-w-0">
@@ -175,12 +167,9 @@
                 </div>
 
                 {{-- Close Sidebar --}}
-                <button
-                    type="button"
-                    onclick="toggleSidebar()"
+                <button type="button" onclick="toggleSidebar()"
                     class="rounded-lg p-2 text-red-100 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
-                    aria-label="Tutup menu"
-                >
+                    aria-label="Tutup menu">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
 
@@ -197,19 +186,18 @@
                         <div class="space-y-1">
                             @foreach ($group['items'] as $item)
                                 @php
-                                    $isActive = collect($item['active'])
-                                        ->contains(fn (string $pattern) => request()->routeIs($pattern));
+                                    $isActive = collect($item['active'])->contains(
+                                        fn(string $pattern) => request()->routeIs($pattern),
+                                    );
                                 @endphp
 
-                                <a
-                                    href="{{ route($item['route']) }}"
+                                <a href="{{ route($item['route']) }}"
                                     @if ($isActive) aria-current="page" @endif
                                     @class([
                                         'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                                         'bg-white text-primary shadow-sm' => $isActive,
-                                        'text-red-50 hover:bg-white/10 hover:text-white' => ! $isActive,
-                                    ])
-                                >
+                                        'text-red-50 hover:bg-white/10 hover:text-white' => !$isActive,
+                                    ])>
                                     <i data-lucide="{{ $item['icon'] }}" class="size-5 shrink-0"></i>
 
                                     <span>{{ $item['label'] }}</span>
@@ -230,17 +218,15 @@
         <div class="min-h-screen lg:pl-72">
 
             {{-- Topbar --}}
-            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+            <header
+                class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
 
                 <div class="flex min-w-0 items-center gap-3">
 
                     {{-- Mobile Menu Button --}}
-                    <button
-                        type="button"
-                        onclick="toggleSidebar()"
+                    <button type="button" onclick="toggleSidebar()"
                         class="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 lg:hidden"
-                        aria-label="Buka menu"
-                    >
+                        aria-label="Buka menu">
                         <i data-lucide="menu" class="size-5"></i>
                     </button>
 
@@ -250,7 +236,8 @@
 
                     <div class="flex min-w-0 items-center gap-3">
 
-                        <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-semibold text-primary">
+                        <div
+                            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-semibold text-primary">
                             {{ $userInitial }}
                         </div>
 
@@ -272,10 +259,8 @@
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
 
-                        <button
-                            type="submit"
-                            class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                        >
+                        <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600">
                             <i data-lucide="log-out" class="size-4"></i>
 
                             <span class="hidden sm:inline">
@@ -301,6 +286,7 @@
     {{-- Sidebar Script --}}
     <script>
         lucide.createIcons();
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
@@ -311,4 +297,5 @@
     </script>
 
 </body>
+
 </html>
